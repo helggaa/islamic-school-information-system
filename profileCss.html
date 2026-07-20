@@ -1,0 +1,383 @@
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Literata:opsz@7..72&family=Open+Sans:wght@300&display=swap');
+
+  * {
+    font-family: 'Literata', serif;
+    font-family: 'Open Sans', sans-serif;
+  }
+
+  body {
+    padding-bottom: 30px;
+    position: relative;
+    min-height: 100%;
+    background: #ececf4;
+
+  }
+
+  #sidebar-wrapper::-webkit-scrollbar {
+    display: none;
+  }
+
+  i {
+    cursor: pointer;
+  }
+
+  a {
+    transition: background 0.2s, color 0.2s;
+  }
+
+  a:hover,
+  a:focus {
+    text-decoration: none;
+  }
+
+  #wrapper {
+    padding-left: 0;
+    transition: all 0.5s ease;
+    position: relative;
+  }
+
+  #sidebar-wrapper {
+    z-index: 1000;
+    position: fixed;
+    left: 250px;
+    width: 0;
+    height: 100%;
+    margin-left: -250px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    background: #005689;
+    transition: all 0.5s ease;
+  }
+
+  #wrapper.toggled #sidebar-wrapper {
+    width: 250px;
+  }
+
+  .sidebar-brand {
+    position: absolute;
+    top: 0;
+    width: 250px;
+    text-align: center;
+    padding: 20px 0;
+  }
+
+  .sidebar-brand h2 {
+    margin: 0;
+    font-weight: 600;
+    font-size: 24px;
+    color: #fff;
+  }
+
+  .sidebar-nav {
+    position: absolute;
+    top: 75px;
+    width: 250px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .sidebar-nav>li {
+    text-indent: 10px;
+    line-height: 42px;
+  }
+
+  .txtlist {
+    text-indent: 10px;
+    line-height: 11px;
+  }
+
+  .sidebar-nav>li a {
+    display: block;
+    text-decoration: none;
+    color: #ffffff;
+    font-weight: 600;
+    font-size: 18px;
+  }
+
+  .sidebar-nav>li>a:hover,
+  .sidebar-nav>li.active>a {
+    text-decoration: none;
+    color: #fff;
+    background: #000000;
+  }
+
+  .sidebar-nav>li>a i.fa {
+    font-size: 24px;
+    width: 60px;
+  }
+
+  #navbar-wrapper {
+    width: 100%;
+    position: absolute;
+    z-index: 2;
+  }
+
+  #wrapper.toggled #navbar-wrapper {
+    position: absolute;
+    margin-right: -250px;
+  }
+
+  #navbar-wrapper .navbar {
+    border-width: 0 0 0 0;
+    background-color: #eee;
+    font-size: 24px;
+    margin-bottom: 0;
+    border-radius: 0;
+  }
+
+  #navbar-wrapper .navbar a {
+    color: #757575;
+  }
+
+  #navbar-wrapper .navbar a:hover {
+    color: #F8BE12;
+  }
+
+  #content-wrapper {
+    width: 100%;
+    position: absolute;
+    padding: 15px;
+    top: 100px;
+  }
+
+  #wrapper.toggled #content-wrapper {
+    position: absolute;
+    margin-right: -250px;
+  }
+
+  @media (min-width: 992px) {
+    #wrapper {
+      padding-left: 250px;
+    }
+
+    #wrapper.toggled {
+      padding-left: 60px;
+    }
+
+    #sidebar-wrapper {
+      width: 250px;
+    }
+
+    #wrapper.toggled #sidebar-wrapper {
+      width: 0px;
+    }
+
+    #wrapper.toggled #navbar-wrapper {
+      position: absolute;
+      margin-right: -250px;
+    }
+
+    #wrapper.toggled #content-wrapper {
+      position: absolute;
+      margin-right: -250px;
+    }
+
+    #navbar-wrapper {
+      position: relative;
+    }
+
+    #wrapper.toggled {
+      padding-left: 0px;
+    }
+
+    #content-wrapper {
+      position: relative;
+      top: 0;
+    }
+
+    #wrapper.toggled #navbar-wrapper,
+    #wrapper.toggled #content-wrapper {
+      position: relative;
+      margin-right: 60px;
+    }
+  }
+
+  @media (min-width: 768px) and (max-width: 991px) {
+    #wrapper {
+      padding-left: 60px;
+    }
+
+    #sidebar-wrapper {
+      width: 60px;
+    }
+
+    #wrapper.toggled #navbar-wrapper {
+      position: absolute;
+      margin-right: -250px;
+    }
+
+    #wrapper.toggled #content-wrapper {
+      position: absolute;
+      margin-right: -250px;
+    }
+
+    #navbar-wrapper {
+      position: relative;
+    }
+
+    #wrapper.toggled {
+      padding-left: 250px;
+    }
+
+    #content-wrapper {
+      position: relative;
+      top: 0;
+    }
+
+    #wrapper.toggled #navbar-wrapper,
+    #wrapper.toggled #content-wrapper {
+      position: relative;
+      margin-right: 250px;
+    }
+  }
+
+  @media (max-width: 767px) {
+    #wrapper {
+      padding-left: 0;
+    }
+
+    #sidebar-wrapper {
+      width: 0;
+    }
+
+    #wrapper.toggled #sidebar-wrapper {
+      width: 250px;
+    }
+
+    #wrapper.toggled #navbar-wrapper {
+      position: absolute;
+      margin-right: -250px;
+    }
+
+    #wrapper.toggled #content-wrapper {
+      position: absolute;
+      margin-right: -250px;
+    }
+
+    #navbar-wrapper {
+      position: relative;
+    }
+
+    #wrapper.toggled {
+      padding-left: 250px;
+    }
+
+    #content-wrapper {
+      position: relative;
+      top: 0;
+    }
+
+    #wrapper.toggled #navbar-wrapper,
+    #wrapper.toggled #content-wrapper {
+      position: relative;
+      margin-right: 250px;
+    }
+  }
+
+  table.table td .add {
+    display: none;
+  }
+
+  td {
+    cursor: pointer;
+  }
+
+  .hide,
+  #btnprint {
+    display: none;
+  }
+
+  #list {
+    padding: 1;
+    margin: 1;
+    color: #fff;
+  }
+
+  .txtlist {
+    padding: 1px;
+    margin: 0;
+  }
+
+  .txtlist:hover {
+    text-decoration: none;
+    color: #000;
+    background: #f5f5f5;
+  }
+
+  body {
+    padding: 0;
+    margin: 0;
+    font-family: 'Lato', sans-serif;
+    color: #000;
+  }
+
+  .student-profile .card {
+    border-radius: 10px;
+  }
+
+  .student-profile .card .card-header .profile_img {
+    width: 250px;
+    /* height: 320px; */
+    object-fit: cover;
+    margin: 10px auto;
+    border: 5px solid #ccc;
+    border-radius: 5px;
+  }
+
+  .student-profile .card h3 {
+    font-size: 20px;
+    font-weight: 700;
+  }
+
+  .student-profile .card p {
+    font-size: 16px;
+    color: #000;
+  }
+
+  .student-profile .table th,
+  .student-profile .table td {
+    font-size: 14px;
+    padding: 5px 10px;
+    color: #000;
+  }
+
+  .titleSTD .add {
+    display: none;
+  }
+
+  .form-input {
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    padding: 2px;
+  }
+
+  #wrapper {
+    display: none;
+  }
+
+  .hide {
+    display: none;
+  }
+
+  .jabatan-checkboxes {
+  border: 1px solid #dee2e6;
+  border-radius: 0.375rem;
+  padding: 0.5rem;
+}
+
+.jabatan-checkboxes .form-check {
+  margin-bottom: 0.25rem;
+}
+
+.form-control-sm {
+  padding: 0.25rem 0.5rem;
+  font-size: 0.875rem;
+}
+
+.form-select-sm {
+  padding: 0.25rem 0.5rem;
+  font-size: 0.875rem;
+}
+</style>

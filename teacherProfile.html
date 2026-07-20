@@ -1,0 +1,1980 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Profile Guru</title>
+
+  <!-- Styles -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.0/jquery.min.js"></script>
+  <script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js"></script>
+
+  <style>
+    :root {
+      --primary-color: #005689;
+      --secondary-color: #6d3b89;
+    }
+
+    body {
+      background-color: #f8f9fa;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    .sidebar {
+      background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+      color: white;
+      min-height: 100vh;
+      box-shadow: 3px 0 10px rgba(0, 0, 0, 0.1);
+    }
+
+    .sidebar-brand {
+      padding: 20px 15px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .sidebar-nav {
+      list-style: none;
+      padding: 0;
+      margin: 20px 0;
+    }
+
+    .sidebar-nav li {
+      margin: 5px 0;
+    }
+
+    .sidebar-nav a {
+      color: white;
+      text-decoration: none;
+      padding: 12px 20px;
+      display: block;
+      border-radius: 5px;
+      transition: all 0.3s;
+    }
+
+    .sidebar-nav a:hover {
+      background: rgba(255, 255, 255, 0.1);
+      transform: translateX(5px);
+    }
+
+    .sidebar-nav i {
+      width: 25px;
+      text-align: center;
+      margin-right: 10px;
+    }
+
+    .navbar-custom {
+      background: white;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    }
+
+    .profile-card {
+      background: white;
+      border-radius: 15px;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+      overflow: hidden;
+      transition: transform 0.3s;
+    }
+
+    .profile-card:hover {
+      transform: translateY(-5px);
+    }
+
+    .profile-img {
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 5px solid white;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .info-card {
+      background: white;
+      border-radius: 15px;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+      margin-bottom: 20px;
+    }
+
+    .info-card .card-header {
+      background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+      color: white;
+      border-radius: 15px 15px 0 0 !important;
+      padding: 15px 20px;
+    }
+
+    .profile-table td {
+      padding: 12px 15px;
+      border-bottom: 1px solid #eee;
+      vertical-align: middle;
+    }
+
+    .profile-table td:first-child {
+      font-weight: 600;
+      color: var(--primary-color);
+      width: 200px;
+    }
+
+    .edit-btn {
+      background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+      border: none;
+      border-radius: 25px;
+      padding: 8px 20px;
+      color: white;
+      transition: all 0.3s;
+    }
+
+    .edit-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+    }
+
+    .class-card {
+      background: white;
+      border-radius: 10px;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+      transition: all 0.3s;
+      border-left: 4px solid var(--primary-color);
+    }
+
+    .class-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+    }
+
+    .badge-class {
+      background: var(--primary-color);
+      color: white;
+    }
+
+    /* Dokumen Styles */
+    #dokumenTable {
+      font-size: 0.9em;
+    }
+
+    #dokumenTable th {
+      white-space: nowrap;
+    }
+
+    .file-preview {
+      max-width: 200px;
+      max-height: 200px;
+      object-fit: cover;
+      border-radius: 5px;
+    }
+
+    .section-title {
+      border-left: 5px solid var(--primary-color);
+      padding-left: 15px;
+      margin-bottom: 20px;
+    }
+
+    /* Validation Styles */
+    .is-invalid {
+      border-color: #dc3545 !important;
+      background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' width='12' height='12' fill='none' stroke='%23dc3545'%3e%3ccircle cx='6' cy='6' r='4.5'/%3e%3cpath stroke-linejoin='round' d='M5.8 3.6h.4L6 6.5z'/%3e%3ccircle cx='6' cy='8.2' r='.6' fill='%23dc3545' stroke='none'/%3e%3c/svg%3e") !important;
+      background-repeat: no-repeat;
+      background-position: right calc(0.375em + 0.1875rem) center;
+      background-size: calc(0.75em + 0.375rem) calc(0.75em + 0.375rem);
+    }
+
+    .is-invalid:focus {
+      border-color: #dc3545;
+      box-shadow: 0 0 0 0.25rem rgba(220, 53, 69, 0.25);
+    }
+
+    .invalid-feedback {
+      display: block;
+      width: 100%;
+      margin-top: 0.25rem;
+      font-size: 0.875em;
+      color: #dc3545;
+    }
+
+    .toast-container {
+      z-index: 1055;
+    }
+
+    .toast {
+      min-width: 300px;
+    }
+
+    /* Progress Modal */
+    #progressModal .modal-content {
+      border: none;
+      box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+    }
+
+    /* File Preview */
+    .file-preview-card {
+      border: 2px dashed #dee2e6;
+      border-radius: 10px;
+      padding: 15px;
+      margin-top: 10px;
+      background: #f8f9fa;
+    }
+
+    .file-preview-card .file-icon {
+      font-size: 2rem;
+      color: var(--primary-color);
+    }
+
+    /* Confirmation Modal */
+    #uploadConfirmModal .modal-header {
+      background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+      color: white;
+    }
+
+    #uploadConfirmModal .modal-body {
+      padding-top: 20px;
+    }
+
+    /* Auto-fix loading */
+    .auto-fix-loading {
+      display: inline-flex;
+      align-items: center;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container-fluid">
+    <div class="row">
+      <!-- Sidebar -->
+      <div class="col-md-3 col-lg-2 sidebar p-0">
+        <div class="sidebar-brand">
+          <h4 class="mb-0"><i class="fas fa-chalkboard-teacher"></i> Guru Panel</h4>
+        </div>
+        <ul class="sidebar-nav">
+          <li><a href="#profileSection"><i class="fas fa-user"></i> Profile</a></li>
+          <li><a href="#gradesSection"><i class="fas fa-chart-bar"></i> Kelola Nilai</a></li>
+          <li><a href="#dokumenSection"><i class="fa-solid fa-file-upload"></i> Upload Dokumen</a></li>
+        </ul>
+      </div>
+
+      <!-- Main Content -->
+      <div class="col-md-9 col-lg-10 ml-sm-auto p-0">
+        <!-- Navbar -->
+        <nav class="navbar navbar-custom navbar-expand-lg">
+          <div class="container-fluid">
+            <span class="navbar-brand mb-0 h6">Selamat Datang, <span id="teacherGreeting">Guru</span></span>
+            <div class="d-flex">
+              <button class="btn btn-outline-danger" onclick="logout()">
+                <i class="fas fa-sign-out-alt"></i> Logout
+              </button>
+            </div>
+          </div>
+        </nav>
+
+        <!-- Main Content Area -->
+        <div class="container-fluid py-4">
+          <!-- Profile Section -->
+          <div id="profileSection" class="mb-5">
+            <h3 class="section-title">Profile Guru</h3>
+            <div class="row">
+              <!-- Profile Photo & Basic Info -->
+              <div class="col-lg-4 mb-4">
+                <div class="profile-card text-center p-4">
+                  <div class="position-relative d-inline-block">
+                    <img id="teacherPhoto" src="https://via.placeholder.com/150" alt="Teacher Photo" class="profile-img mb-3">
+                    <div class="position-absolute bottom-0 end-0">
+                      <button class="btn btn-primary btn-sm rounded-circle" onclick="$('#photoUpload').click()">
+                        <i class="fas fa-camera"></i>
+                      </button>
+                    </div>
+                  </div>
+                  <input type="file" id="photoUpload" accept="image/*" style="display: none;" onchange="uploadPhoto(event)">
+
+                  <h4 id="teacherName" class="mb-1">Loading...</h4>
+                  <p class="text-muted mb-2" id="teacherSubject">Mata Pelajaran</p>
+                  <p class="text-muted mb-3">
+                    <i class="fas fa-id-card"></i> ID: <span id="teacherId">-</span> |
+                    <i class="fas fa-user-tag"></i> NIP: <span id="teacherNip">-</span>
+                  </p>
+
+                  <button class="btn edit-btn w-100" onclick="toggleEditMode()" id="editToggleBtn">
+                    <i class="fas fa-edit"></i> Edit Profile
+                  </button>
+                </div>
+              </div>
+
+              <!-- Detailed Profile Information -->
+              <div class="col-lg-8">
+                <div class="info-card">
+                  <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="fas fa-info-circle"></i> Informasi Detail</h5>
+                    <span id="lastUpdate" class="badge bg-light text-dark">Terakhir update: -</span>
+                  </div>
+                  <div class="card-body">
+                    <div id="profileView">
+                      <div class="text-center py-4">
+                        <div class="spinner-border text-primary" role="status">
+                          <span class="visually-hidden">Loading...</span>
+                        </div>
+                        <p class="mt-2">Memuat data profile...</p>
+                      </div>
+                    </div>
+
+                    <div id="profileEdit" style="display: none;">
+                      <!-- Edit form will be loaded here -->
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Grades Section -->
+          <div id="gradesSection" class="mb-5">
+            <h3 class="section-title">Kelola Nilai Siswa</h3>
+            <div class="info-card">
+              <div class="card-body">
+                <!-- Filter Section -->
+                <div class="row mb-4">
+                  <div class="col-md-4">
+                    <label class="form-label">Tahun Ajaran</label>
+                    <select class="form-select" id="tahunAjaranSelect">
+                      <option value="">Loading...</option>
+                    </select>
+                  </div>
+                  <div class="col-md-4">
+                    <label class="form-label">Semester</label>
+                    <select class="form-select" id="semesterSelect">
+                      <option value="1">Semester 1</option>
+                      <option value="2">Semester 2</option>
+                    </select>
+                  </div>
+                  <div class="col-md-4">
+                    <label class="form-label">&nbsp;</label>
+                    <button class="btn btn-primary w-100" onclick="loadTeacherClasses()">
+                      <i class="fas fa-sync-alt"></i> Muat Kelas
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Classes Container -->
+                <div id="classesContainer">
+                  <div class="text-center py-4">
+                    <div class="spinner-border text-primary" role="status">
+                      <span class="visually-hidden">Loading...</span>
+                    </div>
+                    <p class="mt-2">Memuat kelas dan mata pelajaran...</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Dokumen Section -->
+          <div id="dokumenSection">
+            <h3 class="section-title">Upload Dokumen</h3>
+            <div class="info-card">
+              <div class="card-body">
+                <!-- Form Upload Dokumen -->
+                <div class="card mb-4">
+                  <div class="card-header bg-light">
+                    <h6 class="mb-0">Tambah Dokumen Baru</h6>
+                  </div>
+                  <div class="card-body">
+                    <form id="dokumenForm" onsubmit="event.preventDefault(); uploadDokumen();">
+                      <div class="row mb-3">
+                        <div class="col-md-6">
+                          <label for="namaDokumen" class="form-label">Nama Dokumen *</label>
+                          <input type="text" class="form-control" id="namaDokumen" required>
+                          <div class="invalid-feedback"></div>
+                        </div>
+                        <div class="col-md-6">
+                          <label for="jenisDokumen" class="form-label">Jenis Dokumen *</label>
+                          <select class="form-select" id="jenisDokumen" required>
+                            <option value="">Pilih Jenis Dokumen</option>
+                            <option value="Sertifikat">Sertifikat</option>
+                            <option value="Ijazah">Ijazah</option>
+                            <option value="SK">SK</option>
+                            <option value="Surat Tugas">Surat Tugas</option>
+                            <option value="Penghargaan">Penghargaan</option>
+                            <option value="Lainnya">Lainnya</option>
+                          </select>
+                          <div class="invalid-feedback"></div>
+                        </div>
+                      </div>
+
+                      <div class="row mb-3">
+                        <div class="col-md-12">
+                          <label for="keteranganDokumen" class="form-label">Keterangan</label>
+                          <textarea class="form-control" id="keteranganDokumen" rows="2"></textarea>
+                        </div>
+                      </div>
+
+                      <div class="row mb-3">
+                        <div class="col-md-12">
+                          <label for="fileDokumen" class="form-label">Lampiran Dokumen *</label>
+                          <input type="file" class="form-control" id="fileDokumen" required>
+                          <small class="text-muted">Ukuran maksimal 10MB. Format: PDF, DOC, DOCX, JPG, PNG</small>
+                          <div class="invalid-feedback"></div>
+                          <div id="filePreview" class="mt-2"></div>
+                        </div>
+                      </div>
+
+                      <button type="submit" class="btn btn-primary" id="uploadSubmitBtn">
+                        <i class="fas fa-upload"></i> Upload Dokumen
+                      </button>
+                      <button type="button" class="btn btn-secondary" onclick="resetDokumenForm()">
+                        <i class="fas fa-redo"></i> Reset
+                      </button>
+                    </form>
+                  </div>
+                </div>
+
+                <!-- Daftar Dokumen -->
+                <div class="card">
+                  <div class="card-header bg-light d-flex justify-content-between align-items-center">
+                    <h6 class="mb-0">Dokumen Saya</h6>
+                    <button class="btn btn-sm btn-outline-primary" onclick="loadDokumenData()">
+                      <i class="fas fa-sync-alt"></i> Refresh
+                    </button>
+                  </div>
+                  <div class="card-body">
+                    <div class="table-responsive">
+                      <table class="table table-bordered table-hover" id="dokumenTable">
+                        <thead class="table-light">
+                          <tr>
+                            <th>ID</th>
+                            <th>Nama Dokumen</th>
+                            <th>Jenis Dokumen</th>
+                            <th>Keterangan</th>
+                            <th>Lampiran</th>
+                            <th>Tanggal Upload</th>
+                            <th>Aksi</th>
+                          </tr>
+                        </thead>
+                        <tbody id="dokumenTableBody">
+                          <!-- Data akan diisi oleh JavaScript -->
+                        </tbody>
+                      </table>
+                    </div>
+                    <div id="dokumenEmpty" class="text-center py-4" style="display: none;">
+                      <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+                      <h5 class="text-muted">Belum ada dokumen</h5>
+                      <p class="text-muted">Upload dokumen pertama Anda menggunakan form di atas</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Grades Modal -->
+  <div class="modal fade" id="gradesModal" tabindex="-1">
+    <div class="modal-dialog modal-xl">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="gradesModalTitle">Kelola Nilai</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div class="table-responsive">
+            <table class="table table-striped table-bordered" id="gradesTable">
+              <thead class="table-dark">
+                <tr>
+                  <th>ID Siswa</th>
+                  <th>Nama Siswa</th>
+                  <th>Nilai Numerik</th>
+                  <th>Nilai Huruf</th>
+                </tr>
+              </thead>
+              <tbody>
+                <!-- Grades will be loaded here -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+          <button type="button" class="btn btn-primary" onclick="saveGrades()">
+            <i class="fas fa-save"></i> Simpan Nilai
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 1055;"></div>
+
+  <script>
+    let currentTeacher = null;
+    let currentGradesData = null;
+    let isEditMode = false;
+    let sessionEmail = '';
+    let isAutoFixing = false;
+
+    // Initialize page
+    document.addEventListener('DOMContentLoaded', function() {
+      checkSessionAndLoadData();
+      loadAcademicYears();
+      initializeSidebarNavigation();
+      initializeFormValidation();
+    });
+
+    // Initialize sidebar navigation
+    function initializeSidebarNavigation() {
+      document.querySelectorAll('.sidebar-nav a').forEach(link => {
+        link.addEventListener('click', function(e) {
+          e.preventDefault();
+          const targetId = this.getAttribute('href').substring(1);
+          const targetElement = document.getElementById(targetId);
+          if (targetElement) {
+            targetElement.scrollIntoView({ behavior: 'smooth' });
+          }
+        });
+      });
+    }
+
+    // Initialize form validation
+    function initializeFormValidation() {
+      // Real-time validation untuk form dokumen
+      const formFields = ['namaDokumen', 'jenisDokumen', 'fileDokumen'];
+      
+      formFields.forEach(fieldId => {
+        const field = document.getElementById(fieldId);
+        if (field) {
+          field.addEventListener('blur', function() {
+            validateField(fieldId);
+          });
+          
+          field.addEventListener('input', function() {
+            // Hapus error state saat user mulai mengetik
+            if (field.classList.contains('is-invalid')) {
+              field.classList.remove('is-invalid');
+              const formGroup = field.closest('.mb-3') || field.parentElement;
+              const errorDiv = formGroup.querySelector('.invalid-feedback');
+              if (errorDiv) {
+                errorDiv.textContent = '';
+              }
+            }
+          });
+        }
+      });
+      
+      // Validasi file saat dipilih
+      document.getElementById('fileDokumen').addEventListener('change', function(e) {
+        validateFileField();
+        previewSelectedFile(this.files[0]);
+      });
+    }
+
+    // Check session and load teacher data
+    function checkSessionAndLoadData() {
+      google.script.run
+        .withSuccessHandler(function(session) {
+          if (!session.loggedIn || session.role !== 'teacher') {
+            window.location.replace('<?= getPageUrl("index") ?>');
+            return;
+          }
+          
+          // Store session info
+          sessionEmail = session.email;
+          console.log('Session loaded - Email:', session.email, 'Role:', session.role);
+          loadTeacherData(session.email);
+        })
+        .withFailureHandler(function(error) {
+          console.error('Session error:', error);
+          window.location.replace('<?= getPageUrl("index") ?>');
+        })
+        .getSessionInfo();
+    }
+
+    // Load teacher data
+    function loadTeacherData(email) {
+      if (!email) {
+        console.error('No email provided for loading teacher data');
+        showErrorMessage('Error', 'Tidak dapat memuat data: Email tidak ditemukan');
+        return;
+      }
+      
+      console.log('Loading teacher data for email:', email);
+      
+      google.script.run
+        .withSuccessHandler(function(teacherData) {
+          if (teacherData) {
+            currentTeacher = teacherData;
+            displayTeacherProfile(teacherData);
+          } else {
+            console.log('No teacher found by email, trying alternative lookup...');
+            google.script.run
+              .withSuccessHandler(function(altTeacherData) {
+                if (altTeacherData) {
+                  currentTeacher = altTeacherData;
+                  displayTeacherProfile(altTeacherData);
+                } else {
+                  showErrorMessage('Data tidak ditemukan', 'Data guru tidak ditemukan untuk email: ' + email);
+                }
+              })
+              .withFailureHandler(function(error) {
+                showErrorMessage('Gagal memuat data profile', error);
+              })
+              .getTeacherByAnyIdentifier(email);
+          }
+        })
+        .withFailureHandler(function(error) {
+          console.error('Error loading teacher data:', error);
+          showErrorMessage('Gagal memuat data profile', error);
+        })
+        .getTeacherProfileData(email);
+    }
+
+    // Load updated teacher data by ID
+    function loadTeacherDataById(teacherId) {
+      console.log('Loading teacher by ID:', teacherId);
+      
+      google.script.run
+        .withSuccessHandler(function(teacherData) {
+          if (teacherData) {
+            currentTeacher = teacherData;
+            displayTeacherProfile(teacherData);
+          } else {
+            console.error('Teacher not found by ID:', teacherId);
+            // Try by email as fallback
+            loadTeacherData(sessionEmail);
+          }
+        })
+        .withFailureHandler(function(error) {
+          console.error('Error loading teacher by ID:', error);
+          showErrorMessage('Gagal memuat data', error);
+        })
+        .getTeacherProfileDataById(teacherId);
+    }
+
+    // Display teacher profile with formatted date
+    function displayTeacherProfile(teacher) {
+      // Basic info
+      document.getElementById('teacherGreeting').textContent = teacher[4] || 'Guru';
+      document.getElementById('teacherName').textContent = teacher[4] || 'N/A';
+      document.getElementById('teacherId').textContent = teacher[0] || 'N/A';
+      document.getElementById('teacherNip').textContent = teacher[1] || 'N/A';
+      document.getElementById('teacherSubject').textContent = teacher[8] || 'N/A';
+      document.getElementById('lastUpdate').textContent = `Terakhir update: ${teacher[16] || '-'}`;
+      
+      // Photo
+      if (teacher[14]) {
+        const match = teacher[14].match(/[-\w]{25,}/);
+        if (match) {
+          document.getElementById('teacherPhoto').src = "https://drive.google.com/thumbnail?id=" + match[0] + "&sz=w300";
+        } else {
+          document.getElementById('teacherPhoto').src = teacher[14];
+        }
+      }
+
+      // Create profile table with formatted date
+      createProfileTable([teacher]);
+      
+      // Load dokumen data
+      loadDokumenData();
+    }
+
+    // Create profile table with formatted date
+    function createProfileTable(datas) {
+      if (datas && datas.length > 0) {
+        const teacher = datas[0];
+        let result = "";
+
+        result += "<table class='table profile-table'>";
+        
+        // Get masa kerja value and format it
+        let masaKerjaValue = teacher[12] || 'N/A';
+        if (masaKerjaValue !== 'N/A') {
+          // Clean masa kerja value
+          masaKerjaValue = masaKerjaValue.toString().replace(/[^0-9.,]/g, '').replace(',', '.');
+          masaKerjaValue = isNaN(parseFloat(masaKerjaValue)) ? masaKerjaValue : parseFloat(masaKerjaValue);
+        }
+        
+        // Format tanggal lahir to dd-MM-yyyy
+        let tanggalLahirValue = teacher[7] || 'N/A';
+        if (tanggalLahirValue !== 'N/A') {
+          tanggalLahirValue = formatDateForDisplay(tanggalLahirValue);
+        }
+
+        result += "<tr><td><strong>ID Guru</strong></td><td>" + (teacher[0] || 'N/A') + "</td>";
+        result += "<td><strong>Waktu Update</strong></td><td>" + (teacher[16] || 'N/A') + "</td></tr>";
+
+        result += "<tr><td><strong>NIP</strong></td><td id='nipCell'>" + (teacher[1] || 'N/A') + "</td>";
+        result += "<td><strong>Email</strong></td><td id='emailCell'><span class='text-primary'><i class='fas fa-envelope me-1'></i>" + (teacher[2] || 'N/A') + "</span></td></tr>";
+
+        result += "<tr><td><strong>Nama Lengkap</strong></td><td id='namaCell'>" + (teacher[4] || 'N/A') + "</td>";
+        result += "<td><strong>Status</strong></td><td id='statusCell'>" + (teacher[9] || 'N/A') + "</td></tr>";
+
+        result += "<tr><td><strong>Jenis Kelamin</strong></td><td id='genderCell'>" + (teacher[5] || 'N/A') + "</td>";
+        result += "<td><strong>Golongan</strong></td><td id='golonganCell'>" + (teacher[10] || 'N/A') + "</td></tr>";
+
+        result += "<tr><td><strong>Tempat Lahir</strong></td><td id='tempatLahirCell'>" + (teacher[6] || 'N/A') + "</td>";
+        result += "<td><strong>Pendidikan</strong></td><td id='pendidikanCell'>" + (teacher[11] || 'N/A') + "</td></tr>";
+
+        result += "<tr><td><strong>Tanggal Lahir</strong></td><td id='tanggalLahirCell'>" + tanggalLahirValue + "</td>";
+        result += "<td><strong>Jabatan</strong></td><td id='jabatanCell'>" + (teacher[13] || 'N/A') + "</td></tr>";
+
+        result += "<tr><td><strong>Mata Pelajaran</strong></td><td id='mataPelajaranCell'>" + (teacher[8] || 'N/A') + "</td>";
+        result += "<td><strong>Masa Kerja</strong></td><td id='masaKerjaCell'>" + masaKerjaValue + "</td></tr>";
+
+        result += "<tr><td><strong>No. Kontak</strong></td><td id='noHpCell'>" + (teacher[15] || 'N/A') + "</td>";
+        result += "<td><strong>Password</strong></td><td id='passwordCell'>•••••••</td></tr>";
+        result += "</table>";
+
+        document.getElementById('profileView').innerHTML = result;
+      }
+    }
+
+    // Toggle edit mode
+    function toggleEditMode() {
+      isEditMode = !isEditMode;
+      const btn = document.getElementById('editToggleBtn');
+      
+      if (isEditMode) {
+        btn.innerHTML = '<i class="fas fa-save"></i> Simpan';
+        btn.className = 'btn btn-success w-100';
+        enableEditing();
+      } else {
+        btn.innerHTML = '<i class="fas fa-edit"></i> Edit Profile';
+        btn.className = 'btn edit-btn w-100';
+        saveProfileChangesWithAutoRefresh();
+      }
+    }
+
+    // Enable editing
+    function enableEditing() {
+      const fields = [
+        { id: 'nipCell', key: 'nip' },
+        { id: 'emailCell', key: 'email' },
+        { id: 'namaCell', key: 'nama' },
+        { id: 'statusCell', key: 'status' },
+        { id: 'genderCell', key: 'gender' },
+        { id: 'golonganCell', key: 'golongan' },
+        { id: 'tempatLahirCell', key: 'tempatLahir' },
+        { id: 'pendidikanCell', key: 'pendidikan' },
+        { id: 'tanggalLahirCell', key: 'tanggalLahir' },
+        { id: 'jabatanCell', key: 'jabatan' },
+        { id: 'mataPelajaranCell', key: 'mataPelajaran' },
+        { id: 'masaKerjaCell', key: 'masaKerja' },
+        { id: 'noHpCell', key: 'noHp' },
+        { id: 'passwordCell', key: 'password' }
+      ];
+
+      fields.forEach(field => {
+        const cell = document.getElementById(field.id);
+        if (cell) {
+          let currentValue = cell.textContent;
+          if (field.key === 'password') {
+            currentValue = currentTeacher[3] || ''; // Get actual password for editing
+          }
+          
+          if (field.key === 'gender') {
+            cell.innerHTML = createGenderSelect(currentValue);
+          } else if (field.key === 'status') {
+            cell.innerHTML = createStatusSelect(currentValue);
+          } else if (field.key === 'golongan') {
+            cell.innerHTML = createGolonganSelect(currentValue);
+          } else if (field.key === 'tanggalLahir') {
+            // Format date for input (yyyy-MM-dd)
+            cell.innerHTML = `<input type="date" class="form-control form-control-sm" value="${formatDateForInput(currentValue)}">`;
+          } else if (field.key === 'masaKerja') {
+            // For masa kerja, ensure it's a clean number input
+            let cleanValue = currentValue.toString().replace(/[^0-9.,]/g, '').replace(',', '.');
+            cell.innerHTML = `<input type="number" class="form-control form-control-sm" step="0.1" value="${cleanValue}" placeholder="Contoh: 2.5">`;
+          } else if (field.key === 'email') {
+            // Email field - make it read-only and add a tooltip
+            cell.innerHTML = `
+              <div class="input-group input-group-sm">
+                <input type="email" class="form-control form-control-sm" value="${currentValue}" readonly>
+                <span class="input-group-text" title="Email tidak dapat diubah">
+                  <i class="fas fa-lock text-muted"></i>
+                </span>
+              </div>
+              <small class="text-muted">Email tidak dapat diubah</small>
+            `;
+          } else {
+            cell.innerHTML = `<input type="${field.key === 'password' ? 'password' : 'text'}" class="form-control form-control-sm" value="${currentValue}">`;
+          }
+        }
+      });
+    }
+
+    // Create select for gender
+    function createGenderSelect(currentValue) {
+      return `
+        <select class="form-select form-select-sm">
+          <option value="Laki-laki" ${currentValue === 'Laki-laki' ? 'selected' : ''}>Laki-laki</option>
+          <option value="Perempuan" ${currentValue === 'Perempuan' ? 'selected' : ''}>Perempuan</option>
+        </select>
+      `;
+    }
+
+    // Create select for status
+    function createStatusSelect(currentValue) {
+      const options = [
+        '-', 'PNS', 'CPNS', 'Guru Tidak Tetap', 'Honorer', 
+        'Pegawai Pemerintah Perjanjian Kerja', 'Karyawan Tetap', 
+        'Karyawan Honorer', 'Guru Tetap Yayasan'
+      ];
+      
+      let html = '<select class="form-select form-select-sm">';
+      options.forEach(option => {
+        html += `<option value="${option}" ${currentValue === option ? 'selected' : ''}>${option}</option>`;
+      });
+      html += '</select>';
+      return html;
+    }
+
+    // Create select for golongan
+    function createGolonganSelect(currentValue) {
+      const options = [
+        '-', 'II/d', 'III/a', 'III/b', 'III/c', 'III/d', 
+        'IV/a', 'IV/b', 'IV/c', 'IV/d', 'IV/e'
+      ];
+      
+      let html = '<select class="form-select form-select-sm">';
+      options.forEach(option => {
+        html += `<option value="${option}" ${currentValue === option ? 'selected' : ''}>${option}</option>`;
+      });
+      html += '</select>';
+      return html;
+    }
+
+    // Save profile changes with auto-refresh
+    function saveProfileChangesWithAutoRefresh() {
+      const teacherId = currentTeacher[0];
+      const oldEmail = currentTeacher[2];
+      
+      // Get form values safely
+      const getValue = (selector) => {
+        const element = document.querySelector(selector);
+        return element ? element.value : '';
+      };
+      
+      // Get tanggal lahir value and convert to dd-MM-yyyy format
+      const tanggalLahirInput = document.querySelector('#tanggalLahirCell input');
+      let tanggalLahirValue = tanggalLahirInput ? tanggalLahirInput.value : '';
+      if (tanggalLahirValue) {
+        // Convert from yyyy-MM-dd to dd-MM-yyyy
+        const parts = tanggalLahirValue.split('-');
+        if (parts.length === 3) {
+          tanggalLahirValue = `${parts[2]}-${parts[1]}-${parts[0]}`;
+        }
+      }
+      
+      const formData = [
+        teacherId, // ID
+        getValue('#nipCell input, #nipCell select'),
+        oldEmail, // Always use original email - CAN'T BE CHANGED
+        getValue('#passwordCell input'),
+        getValue('#namaCell input, #namaCell select'),
+        getValue('#genderCell input, #genderCell select'),
+        getValue('#tempatLahirCell input, #tempatLahirCell select'),
+        tanggalLahirValue, // Already formatted as dd-MM-yyyy
+        getValue('#mataPelajaranCell input, #mataPelajaranCell select'),
+        getValue('#statusCell input, #statusCell select'),
+        getValue('#golonganCell input, #golonganCell select'),
+        getValue('#pendidikanCell input, #pendidikanCell select'),
+        getValue('#masaKerjaCell input, #masaKerjaCell select'),
+        getValue('#jabatanCell input, #jabatanCell select'),
+        getValue('#noHpCell input, #noHpCell select')
+      ];
+
+      console.log('Saving form data:', formData);
+
+      // Show loading
+      const saveBtn = document.getElementById('editToggleBtn');
+      const originalBtnText = saveBtn.innerHTML;
+      saveBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Menyimpan...';
+      saveBtn.disabled = true;
+
+      // Use auto-save function that includes auto-fix and refresh
+      google.script.run
+        .withSuccessHandler(function(response) {
+          console.log('Raw response from server:', response);
+          
+          // Reset button state
+          saveBtn.innerHTML = originalBtnText;
+          saveBtn.disabled = false;
+          
+          // Check if response exists
+          if (!response) {
+            console.error('Server returned null response');
+            showErrorMessage('Error!', 'Server tidak merespon. Silakan coba lagi.');
+            return;
+          }
+          
+          // Parse response
+          let result;
+          try {
+            result = typeof response === 'string' ? JSON.parse(response) : response;
+            console.log('Parsed result:', result);
+          } catch (e) {
+            console.error('Failed to parse response:', e);
+            showErrorMessage('Error!', 'Format respons tidak valid.');
+            return;
+          }
+          
+          // Check result
+          if (result && result.success) {
+            showSuccessMessage('Berhasil!', result.message || 'Data berhasil diperbarui');
+            
+            // Update display with new data
+            if (result.teacherData) {
+              currentTeacher = result.teacherData;
+              displayTeacherProfile(result.teacherData);
+            } else if (result.teacherId) {
+              // Load updated data
+              loadTeacherDataById(result.teacherId);
+            } else {
+              loadTeacherData(sessionEmail);
+            }
+          } else {
+            showErrorMessage('Error!', result.error || 'Gagal menyimpan perubahan');
+          }
+          
+          // Exit edit mode
+          isEditMode = false;
+          saveBtn.innerHTML = '<i class="fas fa-edit"></i> Edit Profile';
+          saveBtn.className = 'btn edit-btn w-100';
+        })
+        .withFailureHandler(function(error) {
+          console.error('Save profile error:', error);
+          
+          // Reset button state
+          saveBtn.innerHTML = originalBtnText;
+          saveBtn.disabled = false;
+          isEditMode = false;
+          saveBtn.innerHTML = '<i class="fas fa-edit"></i> Edit Profile';
+          saveBtn.className = 'btn edit-btn w-100';
+          
+          showErrorMessage('Error!', 'Gagal menyimpan perubahan: ' + error);
+        })
+        .autoSaveEditTeacherProfile(formData);
+    }
+
+    // Format date for display (dd-MM-yyyy)
+    function formatDateForDisplay(dateString) {
+      if (!dateString || dateString === '-' || dateString === 'N/A') return 'N/A';
+      
+      try {
+        // Check if already in dd-MM-yyyy format
+        if (dateString.match(/^\d{2}-\d{2}-\d{4}$/)) {
+          return dateString;
+        }
+        
+        // Try parsing as date
+        const date = new Date(dateString);
+        if (isNaN(date.getTime())) {
+          // Try parsing dd/MM/yyyy format
+          const parts = dateString.split('/');
+          if (parts.length === 3) {
+            return `${parts[0].padStart(2, '0')}-${parts[1].padStart(2, '0')}-${parts[2]}`;
+          }
+          return dateString; // Return original if can't parse
+        }
+        
+        const day = String(date.getDate()).padStart(2, '0');
+        const month = String(date.getMonth() + 1).padStart(2, '0');
+        const year = date.getFullYear();
+        return `${day}-${month}-${year}`;
+      } catch (error) {
+        console.error('Error formatting date:', error);
+        return dateString;
+      }
+    }
+
+    // Format date for input (yyyy-MM-dd)
+    function formatDateForInput(dateString) {
+      if (!dateString || dateString === 'N/A') return '';
+      
+      try {
+        // Check if in dd-MM-yyyy format
+        if (dateString.match(/^(\d{2})-(\d{2})-(\d{4})$/)) {
+          const parts = dateString.split('-');
+          return `${parts[2]}-${parts[1]}-${parts[0]}`;
+        }
+        
+        // Try parsing as date
+        const date = new Date(dateString);
+        if (isNaN(date.getTime())) return '';
+        
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, '0');
+        const day = String(date.getDate()).padStart(2, '0');
+        return `${year}-${month}-${day}`;
+      } catch (error) {
+        console.error('Error formatting date for input:', error);
+        return '';
+      }
+    }
+
+    // Upload photo
+    function uploadPhoto(event) {
+      event.preventDefault();
+      const fileInput = document.getElementById('photoUpload');
+      const file = fileInput.files[0];
+      
+      if (!file) {
+        showErrorMessage('Error!', 'Pilih file foto terlebih dahulu');
+        return;
+      }
+
+      if (!file.type.startsWith('image/')) {
+        showErrorMessage('Error!', 'File harus berupa gambar');
+        return;
+      }
+
+      if (file.size > 5 * 1024 * 1024) {
+        showErrorMessage('Error!', 'Ukuran file maksimal 5MB');
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const fileData = {
+          idSTD2: currentTeacher[0], // Teacher ID
+          myFileIMG: {
+            name: file.name,
+            mimeType: file.type,
+            bytes: [...new Uint8Array(e.target.result)]
+          }
+        };
+
+        google.script.run
+          .withSuccessHandler(function(result) {
+            if (result.success) {
+              showSuccessMessage('Berhasil!', result.message);
+              document.getElementById('teacherPhoto').src = result.photoUrl + '&t=' + new Date().getTime();
+              fileInput.value = '';
+            } else {
+              showErrorMessage('Error!', result.error);
+            }
+          })
+          .withFailureHandler(function(error) {
+            showErrorMessage('Error!', 'Gagal upload foto: ' + error);
+          })
+          .saveEditIMG(fileData);
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    // ========== GRADE MANAGEMENT FUNCTIONS ==========
+
+    // Load academic years
+    function loadAcademicYears() {
+      google.script.run
+        .withSuccessHandler(function(years) {
+          const select = document.getElementById('tahunAjaranSelect');
+          select.innerHTML = '';
+          years.forEach(year => {
+            const option = document.createElement('option');
+            option.value = year;
+            option.textContent = year;
+            select.appendChild(option);
+          });
+          
+          // Set current year as default
+          const currentYear = new Date().getFullYear();
+          const currentTahunAjaran = `${currentYear}/${currentYear + 1}`;
+          select.value = currentTahunAjaran;
+        })
+        .getAcademicYears();
+    }
+
+    // Load teacher's classes and subjects
+    function loadTeacherClasses() {
+      const tahunAjaran = document.getElementById('tahunAjaranSelect').value;
+      const semester = document.getElementById('semesterSelect').value;
+
+      if (!tahunAjaran) {
+        showWarningMessage('Peringatan!', 'Pilih tahun ajaran terlebih dahulu');
+        return;
+      }
+
+      const container = document.getElementById('classesContainer');
+      container.innerHTML = `
+        <div class="text-center py-4">
+          <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Loading...</span>
+          </div>
+          <p class="mt-2">Memuat data kelas...</p>
+        </div>
+      `;
+
+      google.script.run
+        .withSuccessHandler(function(classes) {
+          displayTeacherClasses(classes, tahunAjaran, semester);
+        })
+        .withFailureHandler(function(error) {
+          console.error('Error loading classes:', error);
+          container.innerHTML = `
+            <div class="text-center py-4">
+              <i class="fas fa-exclamation-triangle fa-2x text-danger mb-3"></i>
+              <h5 class="text-danger">Gagal memuat data</h5>
+              <p class="text-muted">${error}</p>
+            </div>
+          `;
+        })
+        .getTeacherClassesAndSubjects(currentTeacher[2]);
+    }
+
+    // Display teacher's classes and subjects
+    function displayTeacherClasses(classes, tahunAjaran, semester) {
+      const container = document.getElementById('classesContainer');
+      
+      if (!classes || classes.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-4">
+            <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+            <h5 class="text-muted">Tidak ada kelas yang diajar</h5>
+            <p class="text-muted">Anda belum ditugaskan mengajar kelas apapun untuk tahun ajaran ${tahunAjaran}</p>
+          </div>
+        `;
+        return;
+      }
+
+      let html = '<div class="row">';
+      classes.forEach((cls, index) => {
+        html += `
+          <div class="col-md-6 col-lg-4 mb-3">
+            <div class="class-card p-3">
+              <div class="d-flex justify-content-between align-items-start mb-2">
+                <h6 class="mb-0">${cls[1]}</h6>
+                <span class="badge badge-class">${cls[0]}</span>
+              </div>
+              <p class="text-muted small mb-3">
+                <i class="fas fa-calendar-alt"></i> ${tahunAjaran} - Semester ${semester}
+              </p>
+              <button class="btn btn-primary btn-sm w-100" 
+                      onclick="openGradeManagement('${cls[0]}', '${cls[1]}', '${semester}', '${tahunAjaran}')">
+                <i class="fas fa-edit"></i> Kelola Nilai
+              </button>
+            </div>
+          </div>
+        `;
+      });
+      html += '</div>';
+
+      container.innerHTML = html;
+    }
+
+    // Open grade management modal
+    function openGradeManagement(kelas, subject, semester, tahunAjaran) {
+      // Set modal title
+      document.getElementById('gradesModalTitle').textContent = 
+        `Kelola Nilai - ${subject} - ${kelas} (${tahunAjaran} Semester ${semester})`;
+
+      // Show loading
+      const tbody = document.querySelector('#gradesTable tbody');
+      tbody.innerHTML = `
+        <tr>
+          <td colspan="4" class="text-center py-4">
+            <div class="spinner-border text-primary" role="status">
+              <span class="visually-hidden">Loading...</span>
+            </div>
+            <p class="mt-2">Memuat data nilai...</p>
+          </td>
+        </tr>
+      `;
+
+      // Load grades data
+      google.script.run
+        .withSuccessHandler(function(grades) {
+          displayGrades(grades, semester, tahunAjaran, subject, kelas);
+        })
+        .withFailureHandler(function(error) {
+          console.error('Error loading grades:', error);
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="4" class="text-center text-danger py-4">
+                <i class="fas fa-exclamation-triangle"></i> Gagal memuat data nilai: ${error}
+              </td>
+            </tr>
+          `;
+        })
+        .getGradesForClassSubject(kelas, subject, semester, tahunAjaran);
+
+      // Show modal
+      const modal = new bootstrap.Modal(document.getElementById('gradesModal'));
+      modal.show();
+    }
+
+    // Display grades in modal
+    function displayGrades(grades, semester, tahunAjaran, subject, kelas) {
+      const tbody = document.querySelector('#gradesTable tbody');
+      
+      if (!grades || grades.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="4" class="text-center text-muted py-4">
+              <i class="fas fa-info-circle"></i> Tidak ada siswa di kelas ini
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      let html = '';
+      currentGradesData = grades.map(grade => ({
+        studentID: grade.studentID,
+        studentName: grade.studentName,
+        numericGrade: grade.numericGrade || '',
+        letterGrade: grade.letterGrade || '',
+        kelas: kelas,
+        semester: semester,
+        tahunAjaran: tahunAjaran,
+        subject: subject
+      }));
+
+      currentGradesData.forEach(grade => {
+        html += `
+          <tr>
+            <td>${grade.studentID}</td>
+            <td>${grade.studentName}</td>
+            <td>
+              <input type="number" class="form-control form-control-sm numeric-grade" 
+                     value="${grade.numericGrade}" min="0" max="100" step="0.1"
+                     oninput="updateLetterGrade(this, '${grade.studentID}')"
+                     data-student-id="${grade.studentID}">
+            </td>
+            <td>
+              <select class="form-select form-select-sm letter-grade" 
+                      data-student-id="${grade.studentID}">
+                <option value="">Pilih nilai</option>
+                <option value="A" ${grade.letterGrade === 'A' ? 'selected' : ''}>A (85-100)</option>
+                <option value="B" ${grade.letterGrade === 'B' ? 'selected' : ''}>B (70-84)</option>
+                <option value="C" ${grade.letterGrade === 'C' ? 'selected' : ''}>C (60-69)</option>
+                <option value="D" ${grade.letterGrade === 'D' ? 'selected' : ''}>D (50-59)</option>
+                <option value="E" ${grade.letterGrade === 'E' ? 'selected' : ''}>E (0-49)</option>
+              </select>
+            </td>
+          </tr>
+        `;
+      });
+
+      tbody.innerHTML = html;
+    }
+
+    // Update letter grade based on numeric grade
+    function updateLetterGrade(input, studentID) {
+      const numericGrade = parseFloat(input.value);
+      const letterSelect = document.querySelector(`.letter-grade[data-student-id="${studentID}"]`);
+      
+      if (isNaN(numericGrade)) {
+        letterSelect.value = '';
+        return;
+      }
+
+      if (numericGrade >= 85) letterSelect.value = 'A';
+      else if (numericGrade >= 70) letterSelect.value = 'B';
+      else if (numericGrade >= 60) letterSelect.value = 'C';
+      else if (numericGrade >= 50) letterSelect.value = 'D';
+      else letterSelect.value = 'E';
+    }
+
+    // Save grades
+    function saveGrades() {
+      if (!currentGradesData) return;
+
+      const gradeUpdates = currentGradesData.map(grade => {
+        const numericInput = document.querySelector(`.numeric-grade[data-student-id="${grade.studentID}"]`);
+        const letterSelect = document.querySelector(`.letter-grade[data-student-id="${grade.studentID}"]`);
+        
+        return {
+          studentID: grade.studentID,
+          subject: grade.subject,
+          numericGrade: numericInput ? numericInput.value : '',
+          letterGrade: letterSelect ? letterSelect.value : '',
+          kelas: grade.kelas,
+          semester: grade.semester,
+          tahunAjaran: grade.tahunAjaran
+        };
+      });
+
+      // Show loading
+      const saveBtn = document.querySelector('#gradesModal .btn-primary');
+      const originalText = saveBtn.innerHTML;
+      saveBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Menyimpan...';
+      saveBtn.disabled = true;
+
+      google.script.run
+        .withSuccessHandler(function(result) {
+          showSuccessMessage('Berhasil!', result);
+          const modal = bootstrap.Modal.getInstance(document.getElementById('gradesModal'));
+          modal.hide();
+          saveBtn.innerHTML = originalText;
+          saveBtn.disabled = false;
+        })
+        .withFailureHandler(function(error) {
+          showErrorMessage('Error!', 'Gagal menyimpan nilai: ' + error);
+          saveBtn.innerHTML = originalText;
+          saveBtn.disabled = false;
+        })
+        .updateMultipleGrades(gradeUpdates, currentTeacher[2], 
+          currentGradesData[0].semester, currentGradesData[0].tahunAjaran);
+    }
+
+    // ========== DOKUMEN FUNCTIONS ==========
+
+    async function uploadDokumen() {
+      const namaDokumen = document.getElementById('namaDokumen').value.trim();
+      const jenisDokumen = document.getElementById('jenisDokumen').value;
+      const keterangan = document.getElementById('keteranganDokumen').value.trim();
+      const fileInput = document.getElementById('fileDokumen');
+      const submitBtn = document.getElementById('uploadSubmitBtn');
+      const originalText = submitBtn.innerHTML;
+      
+      // Reset pesan error sebelumnya
+      clearValidationErrors();
+      
+      // Validasi 1: Field wajib diisi
+      let hasError = false;
+      
+      if (!namaDokumen) {
+        showFieldError('namaDokumen', 'Nama dokumen wajib diisi');
+        hasError = true;
+      } else if (namaDokumen.length < 3) {
+        showFieldError('namaDokumen', 'Nama dokumen minimal 3 karakter');
+        hasError = true;
+      }
+      
+      if (!jenisDokumen) {
+        showFieldError('jenisDokumen', 'Jenis dokumen wajib dipilih');
+        hasError = true;
+      }
+      
+      if (!fileInput.files[0]) {
+        showFieldError('fileDokumen', 'File dokumen wajib dipilih');
+        hasError = true;
+      }
+      
+      if (hasError) {
+        showValidationToast('Harap perbaiki field yang bermasalah', 'warning');
+        return;
+      }
+      
+      const file = fileInput.files[0];
+      
+      // Validasi 2: Ukuran file (max 10MB)
+      if (file.size > 10 * 1024 * 1024) {
+        showFieldError('fileDokumen', 'Ukuran file maksimal 10MB');
+        showValidationToast(
+          `Ukuran file terlalu besar: ${(file.size / (1024*1024)).toFixed(2)}MB (Maks: 10MB)`, 
+          'error'
+        );
+        return;
+      }
+      
+      // Validasi 3: Tipe file
+      const allowedTypes = [
+        'application/pdf',
+        'application/msword',
+        'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+        'image/jpeg',
+        'image/png',
+        'image/jpg'
+      ];
+      
+      if (!allowedTypes.includes(file.type)) {
+        showFieldError('fileDokumen', 'Format file tidak didukung');
+        showValidationToast(
+          'Format file tidak didukung. Gunakan PDF, DOC, DOCX, JPG, atau PNG', 
+          'error'
+        );
+        return;
+      }
+      
+      // Tampilkan modal konfirmasi yang lebih user-friendly
+      const confirmationResult = await showUploadConfirmation(file, namaDokumen, jenisDokumen);
+      if (!confirmationResult) {
+        return;
+      }
+      
+      // Show loading state
+      submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Mengupload...';
+      submitBtn.disabled = true;
+      
+      // Read file
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const fileData = {
+          nama: namaDokumen,
+          jenisDok: jenisDokumen,
+          keterangan: keterangan,
+          idGuru: currentTeacher[0], // Get from currentTeacher object
+          namaGuru: currentTeacher[4], // Get from currentTeacher object
+          myFile1: {
+            name: file.name,
+            mimeType: file.type,
+            bytes: [...new Uint8Array(e.target.result)]
+          }
+        };
+        
+        // Tampilkan progress indicator
+        showProgressIndicator('Sedang mengupload dokumen...');
+        
+        google.script.run
+          .withSuccessHandler(function(result) {
+            hideProgressIndicator();
+            submitBtn.innerHTML = originalText;
+            submitBtn.disabled = false;
+            
+            if (result.success) {
+              showSuccessMessage('Dokumen berhasil diupload!', result.message);
+              resetDokumenForm();
+              loadDokumenData();
+            } else {
+              showErrorMessage('Gagal upload dokumen', result.error);
+            }
+          })
+          .withFailureHandler(function(error) {
+            hideProgressIndicator();
+            submitBtn.innerHTML = originalText;
+            submitBtn.disabled = false;
+            showErrorMessage('Kesalahan Sistem', 'Gagal upload dokumen: ' + error);
+          })
+          .processDokumenForm(fileData, sessionEmail); // Pass sessionEmail for verification
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    // Load dokumen data
+    function loadDokumenData() {
+      if (!currentTeacher || !currentTeacher[0]) return;
+      
+      const tbody = document.getElementById('dokumenTableBody');
+      const emptyState = document.getElementById('dokumenEmpty');
+      
+      tbody.innerHTML = `
+        <tr>
+          <td colspan="7" class="text-center py-4">
+            <div class="spinner-border text-primary" role="status">
+              <span class="visually-hidden">Loading...</span>
+            </div>
+            <p class="mt-2">Memuat data dokumen...</p>
+          </td>
+        </tr>
+      `;
+      emptyState.style.display = 'none';
+      
+      google.script.run
+        .withSuccessHandler(function(dokumenList) {
+          displayDokumenTable(dokumenList);
+        })
+        .withFailureHandler(function(error) {
+          console.error('Error loading dokumen data:', error);
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="7" class="text-center text-danger py-4">
+                <i class="fas fa-exclamation-triangle"></i> Gagal memuat data dokumen
+              </td>
+            </tr>
+          `;
+        })
+        .getDokumenByTeacherId(currentTeacher[0]);
+    }
+
+    // Display dokumen table
+    function displayDokumenTable(dokumenList) {
+      const tbody = document.getElementById('dokumenTableBody');
+      const emptyState = document.getElementById('dokumenEmpty');
+      
+      if (!dokumenList || dokumenList.length === 0) {
+        tbody.innerHTML = '';
+        emptyState.style.display = 'block';
+        return;
+      }
+      
+      emptyState.style.display = 'none';
+      
+      let html = '';
+      dokumenList.forEach(dokumen => {
+        const lampiranLink = dokumen[3] ? 
+          `<a href="${dokumen[3]}" target="_blank" class="btn btn-sm btn-outline-primary">
+            <i class="fas fa-eye"></i> Lihat
+          </a>` : 
+          '<span class="text-muted">Tidak ada</span>';
+        
+        html += `
+          <tr>
+            <td>${dokumen[0]}</td>
+            <td>${dokumen[1] || '-'}</td>
+            <td>${dokumen[2] || '-'}</td>
+            <td>${dokumen[6] || '-'}</td>
+            <td>${lampiranLink}</td>
+            <td>${formatDateForDisplay(dokumen[7]) || '-'}</td>
+            <td>
+              <button class="btn btn-sm btn-danger" onclick="deleteDokumen('${dokumen[0]}')">
+                <i class="fas fa-trash"></i>
+              </button>
+            </td>
+          </tr>
+        `;
+      });
+      
+      tbody.innerHTML = html;
+    }
+
+    // Reset dokumen form
+    function resetDokumenForm() {
+      document.getElementById('dokumenForm').reset();
+      document.getElementById('filePreview').innerHTML = '';
+      clearValidationErrors();
+    }
+
+    // Delete dokumen
+    function deleteDokumen(dokumenId) {
+      Swal.fire({
+        title: 'Apakah Anda yakin?',
+        text: "Dokumen yang dihapus tidak dapat dikembalikan!",
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#d33',
+        cancelButtonColor: '#3085d6',
+        confirmButtonText: 'Ya, hapus!',
+        cancelButtonText: 'Batal',
+        customClass: {
+          confirmButton: 'btn btn-danger',
+          cancelButton: 'btn btn-secondary'
+        },
+        buttonsStyling: false
+      }).then((result) => {
+        if (result.isConfirmed) {
+          google.script.run
+            .withSuccessHandler(function(result) {
+              if (result.success) {
+                showSuccessMessage('Terhapus!', result.message);
+                loadDokumenData();
+              } else {
+                showErrorMessage('Error!', result.error);
+              }
+            })
+            .withFailureHandler(function(error) {
+              showErrorMessage('Error!', 'Gagal menghapus dokumen: ' + error);
+            })
+            .deleteDokumenData(dokumenId);
+        }
+      });
+    }
+
+    // ========== UI/UX HELPER FUNCTIONS ==========
+
+    function clearValidationErrors() {
+      document.querySelectorAll('.is-invalid').forEach(el => {
+        el.classList.remove('is-invalid');
+      });
+      document.querySelectorAll('.invalid-feedback').forEach(el => {
+        el.textContent = '';
+      });
+    }
+
+    function showFieldError(fieldId, message) {
+      const field = document.getElementById(fieldId);
+      const formGroup = field.closest('.mb-3') || field.parentElement;
+      
+      field.classList.add('is-invalid');
+      
+      // Tambahkan atau update pesan error
+      let errorDiv = formGroup.querySelector('.invalid-feedback');
+      if (!errorDiv) {
+        errorDiv = document.createElement('div');
+        errorDiv.className = 'invalid-feedback';
+        formGroup.appendChild(errorDiv);
+      }
+      errorDiv.textContent = message;
+    }
+
+    function showValidationToast(message, type) {
+      const toastContainer = document.querySelector('.toast-container');
+      const toastId = 'toast-' + Date.now();
+      const icon = type === 'error' ? 'exclamation-triangle' : 
+                   type === 'warning' ? 'exclamation-circle' : 'info-circle';
+      const bgClass = type === 'error' ? 'bg-danger' : 
+                      type === 'warning' ? 'bg-warning' : 'bg-info';
+      
+      const toastHTML = `
+        <div id="${toastId}" class="toast align-items-center text-white ${bgClass} border-0" role="alert">
+          <div class="d-flex">
+            <div class="toast-body">
+              <i class="fas fa-${icon} me-2"></i>${message}
+            </div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+          </div>
+        </div>
+      `;
+      
+      toastContainer.insertAdjacentHTML('beforeend', toastHTML);
+      
+      const toastEl = document.getElementById(toastId);
+      const toast = new bootstrap.Toast(toastEl, { 
+        delay: 4000,
+        animation: true
+      });
+      toast.show();
+      
+      // Hapus toast setelah ditutup
+      toastEl.addEventListener('hidden.bs.toast', function () {
+        toastEl.remove();
+      });
+    }
+
+    function showUploadConfirmation(file, namaDokumen, jenisDokumen) {
+      return new Promise((resolve) => {
+        // Tampilkan modal konfirmasi
+        const fileSize = (file.size / (1024*1024)).toFixed(2);
+        const fileType = getFileTypeDescription(file.type);
+        
+        const modalHTML = `
+          <div class="modal fade" id="uploadConfirmModal" tabindex="-1">
+            <div class="modal-dialog modal-dialog-centered">
+              <div class="modal-content">
+                <div class="modal-header">
+                  <h5 class="modal-title"><i class="fas fa-cloud-upload-alt text-primary me-2"></i>Konfirmasi Upload</h5>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                  <div class="alert alert-info">
+                    <i class="fas fa-info-circle me-2"></i>
+                    Pastikan data dokumen sudah benar sebelum mengupload
+                  </div>
+                  
+                  <div class="card mb-3">
+                    <div class="card-body">
+                      <h6 class="card-title">Detail Dokumen</h6>
+                      <table class="table table-sm">
+                        <tr>
+                          <td width="120"><strong>Nama:</strong></td>
+                          <td>${namaDokumen}</td>
+                        </tr>
+                        <tr>
+                          <td><strong>Jenis:</strong></td>
+                          <td>${jenisDokumen}</td>
+                        </tr>
+                        <tr>
+                          <td><strong>File:</strong></td>
+                          <td>
+                            <div class="d-flex align-items-center">
+                              <i class="fas fa-file me-2 text-primary"></i>
+                              <div>
+                                <div class="fw-bold">${file.name}</div>
+                                <small class="text-muted">${fileType} • ${fileSize} MB</small>
+                              </div>
+                            </div>
+                          </td>
+                        </tr>
+                      </table>
+                    </div>
+                  </div>
+                  
+                  <div class="form-check mb-3">
+                    <input class="form-check-input" type="checkbox" id="confirmUploadCheck">
+                    <label class="form-check-label" for="confirmUploadCheck">
+                      Saya yakin data yang diupload sudah benar
+                    </label>
+                  </div>
+                </div>
+                <div class="modal-footer">
+                  <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                  <button type="button" class="btn btn-primary" id="confirmUploadBtn" disabled>
+                    <i class="fas fa-upload me-1"></i>Upload Dokumen
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+        
+        // Tambahkan modal ke body
+        document.body.insertAdjacentHTML('beforeend', modalHTML);
+        
+        const modalEl = document.getElementById('uploadConfirmModal');
+        const modal = new bootstrap.Modal(modalEl);
+        
+        // Enable tombol upload ketika checkbox dicentang
+        modalEl.addEventListener('shown.bs.modal', function () {
+          const checkBox = document.getElementById('confirmUploadCheck');
+          const uploadBtn = document.getElementById('confirmUploadBtn');
+          
+          checkBox.addEventListener('change', function() {
+            uploadBtn.disabled = !this.checked;
+          });
+          
+          uploadBtn.addEventListener('click', function() {
+            resolve(true);
+            modal.hide();
+          });
+        });
+        
+        // Handle modal hidden
+        modalEl.addEventListener('hidden.bs.modal', function () {
+          const checkBox = document.getElementById('confirmUploadCheck');
+          if (!checkBox || !checkBox.checked) {
+            resolve(false);
+          }
+          modalEl.remove();
+        });
+        
+        modal.show();
+      });
+    }
+
+    function getFileTypeDescription(mimeType) {
+      const types = {
+        'application/pdf': 'PDF Document',
+        'application/msword': 'Microsoft Word',
+        'application/vnd.openxmlformats-officedocument.wordprocessingml.document': 'Microsoft Word',
+        'image/jpeg': 'JPEG Image',
+        'image/png': 'PNG Image',
+        'image/jpg': 'JPG Image'
+      };
+      return types[mimeType] || 'Unknown File Type';
+    }
+
+    function previewSelectedFile(file) {
+      const preview = document.getElementById('filePreview');
+      
+      if (!file) {
+        preview.innerHTML = '';
+        return;
+      }
+      
+      const fileSize = (file.size / (1024*1024)).toFixed(2);
+      const fileIcon = getFileIcon(file.type);
+      
+      preview.innerHTML = `
+        <div class="file-preview-card">
+          <div class="d-flex align-items-center">
+            <div class="file-icon me-3">
+              <i class="fas fa-${fileIcon}"></i>
+            </div>
+            <div class="flex-grow-1">
+              <h6 class="mb-1">${file.name}</h6>
+              <div class="d-flex justify-content-between align-items-center">
+                <small class="text-muted">${getFileTypeDescription(file.type)} • ${fileSize} MB</small>
+                <span class="badge bg-success">File Valid</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function getFileIcon(mimeType) {
+      if (mimeType.includes('pdf')) return 'file-pdf';
+      if (mimeType.includes('word') || mimeType.includes('document')) return 'file-word';
+      if (mimeType.includes('image')) return 'file-image';
+      return 'file';
+    }
+
+    function showProgressIndicator(message) {
+      // Hapus progress indicator sebelumnya jika ada
+      hideProgressIndicator();
+      
+      const progressHTML = `
+        <div class="modal fade" id="progressModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1">
+          <div class="modal-dialog modal-dialog-centered modal-sm">
+            <div class="modal-content">
+              <div class="modal-body text-center">
+                <div class="spinner-border text-primary mb-3" style="width: 3rem; height: 3rem;" role="status">
+                  <span class="visually-hidden">Loading...</span>
+                </div>
+                <h6 class="mb-1">${message}</h6>
+                <p class="text-muted small mb-0">Mohon tunggu...</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+      
+      document.body.insertAdjacentHTML('beforeend', progressHTML);
+      const modalEl = document.getElementById('progressModal');
+      const modal = new bootstrap.Modal(modalEl, {
+        backdrop: 'static',
+        keyboard: false
+      });
+      modal.show();
+    }
+
+    function hideProgressIndicator() {
+      const progressModal = document.getElementById('progressModal');
+      if (progressModal) {
+        const modal = bootstrap.Modal.getInstance(progressModal);
+        if (modal) {
+          modal.hide();
+        }
+        progressModal.remove();
+      }
+    }
+
+    function showSuccessMessage(title, message) {
+      Swal.fire({
+        title: `<i class="fas fa-check-circle text-success me-2"></i>${title}`,
+        html: message,
+        icon: 'success',
+        confirmButtonText: 'OK',
+        confirmButtonColor: '#005689',
+        timer: 3000,
+        timerProgressBar: true,
+        customClass: {
+          confirmButton: 'btn btn-primary'
+        },
+        buttonsStyling: false,
+        didOpen: () => {
+          // Scroll ke daftar dokumen setelah berhasil upload
+          setTimeout(() => {
+            document.getElementById('dokumenSection').scrollIntoView({ 
+              behavior: 'smooth' 
+            });
+          }, 500);
+        }
+      });
+    }
+
+    function showErrorMessage(title, message) {
+      Swal.fire({
+        title: `<i class="fas fa-exclamation-triangle text-danger me-2"></i>${title}`,
+        html: message,
+        icon: 'error',
+        confirmButtonText: 'Mengerti',
+        confirmButtonColor: '#dc3545',
+        customClass: {
+          confirmButton: 'btn btn-danger'
+        },
+        buttonsStyling: false
+      });
+    }
+
+    function showWarningMessage(title, message) {
+      Swal.fire({
+        title: `<i class="fas fa-exclamation-circle text-warning me-2"></i>${title}`,
+        html: message,
+        icon: 'warning',
+        confirmButtonText: 'Mengerti',
+        confirmButtonColor: '#ffc107',
+        customClass: {
+          confirmButton: 'btn btn-warning text-white'
+        },
+        buttonsStyling: false
+      });
+    }
+
+    // ========== VALIDATION FUNCTIONS ==========
+
+    function validateField(fieldId) {
+      const field = document.getElementById(fieldId);
+      let isValid = true;
+      let message = '';
+      
+      switch(fieldId) {
+        case 'namaDokumen':
+          if (!field.value.trim()) {
+            isValid = false;
+            message = 'Nama dokumen wajib diisi';
+          } else if (field.value.trim().length < 3) {
+            isValid = false;
+            message = 'Nama dokumen minimal 3 karakter';
+          }
+          break;
+          
+        case 'jenisDokumen':
+          if (!field.value) {
+            isValid = false;
+            message = 'Jenis dokumen wajib dipilih';
+          }
+          break;
+          
+        case 'fileDokumen':
+          isValid = validateFileField();
+          return;
+      }
+      
+      if (!isValid) {
+        showFieldError(fieldId, message);
+      } else {
+        field.classList.remove('is-invalid');
+        const formGroup = field.closest('.mb-3') || field.parentElement;
+        const errorDiv = formGroup.querySelector('.invalid-feedback');
+        if (errorDiv) {
+          errorDiv.textContent = '';
+        }
+      }
+    }
+
+    function validateFileField() {
+      const fileInput = document.getElementById('fileDokumen');
+      const file = fileInput.files[0];
+      
+      if (!file) {
+        showFieldError('fileDokumen', 'File dokumen wajib dipilih');
+        return false;
+      }
+      
+      // Validasi ukuran
+      if (file.size > 10 * 1024 * 1024) {
+        showFieldError('fileDokumen', 'Ukuran file maksimal 10MB');
+        return false;
+      }
+      
+      // Validasi tipe
+      const allowedTypes = [
+        'application/pdf',
+        'application/msword',
+        'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+        'image/jpeg',
+        'image/png',
+        'image/jpg'
+      ];
+      
+      if (!allowedTypes.includes(file.type)) {
+        showFieldError('fileDokumen', 'Format file tidak didukung');
+        return false;
+      }
+      
+      // Hapus error jika valid
+      fileInput.classList.remove('is-invalid');
+      const formGroup = fileInput.closest('.mb-3') || fileInput.parentElement;
+      const errorDiv = formGroup.querySelector('.invalid-feedback');
+      if (errorDiv) {
+        errorDiv.textContent = '';
+      }
+      
+      return true;
+    }
+
+    // ========== UTILITY FUNCTIONS ==========
+
+    function logout() {
+      Swal.fire({
+        title: 'Logout?',
+        text: "Anda akan keluar dari sistem",
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonColor: '#d33',
+        cancelButtonColor: '#3085d6',
+        confirmButtonText: 'Ya, logout!',
+        cancelButtonText: 'Batal',
+        customClass: {
+          confirmButton: 'btn btn-danger',
+          cancelButton: 'btn btn-secondary'
+        },
+        buttonsStyling: false
+      }).then((result) => {
+        if (result.isConfirmed) {
+          google.script.run
+            .withSuccessHandler(function() {
+              window.location.replace('<?= getPageUrl("index") ?>');
+            })
+            .logoutUser();
+        }
+      });
+    }
+  </script>
+</body>
+
+</html>

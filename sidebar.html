@@ -1,0 +1,116 @@
+<link rel="stylesheet"
+  href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+<!-- Header -->
+<header class="header">
+  <button class="menu-toggle" id="menuToggle">
+      <i class="material-icons">menu</i>
+    </button>
+  <div class="logo">
+    <i class="material-icons">account_balance</i>
+    <span>Islamic School</span>
+  </div>
+  <div class="user-profile">
+    <span>Admin</span>
+    <div class="user-avatar">
+      <i class="material-icons">person</i>
+    </div>
+  </div>
+</header>
+
+<!-- Sidebar -->
+<nav class="sidebar" id="sidebar">
+  <ul class="sidebar-menu">
+    <li>
+      <a href="<?!= myURL() ?>?page=dashboardAdmin">
+        <i class="material-icons">dashboard</i>
+        <span>Dashboard</span>
+      </a>
+    </li>
+
+    <li class="dropdown">
+      <a href="javascript:void(0)" class="dropdown-toggle">
+        <i class="material-icons">groups</i>
+        <span>Data Siswa</span>
+      </a>
+      <ul class="dropdown-menu">
+        <li>
+          <a href="<?!= myURL(); ?>?page=adminpage">
+            <i class="material-icons">people</i>
+            <span>All Student</span>
+          </a>
+        </li>
+        <li>
+          <a href="<?!= myURL(); ?>?page=kelas3data">
+            <i class="material-icons">group</i>
+            <span>Kelas 3</span>
+          </a>
+        </li>
+      </ul>
+    </li>
+
+    <li>
+      <a href="<?!= myURL(); ?>?page=teacherPdata">
+        <i class="material-symbols-outlined">person_book</i>
+        <span>Teacher Data</span>
+      </a>
+    </li>
+
+    <li>
+      <a href="<?!= myURL(); ?>?page=jadwalPage">
+        <i class="material-icons">toc</i>
+        <span>Jadwal</span>
+      </a>
+    </li>
+    <li>
+      <a href="<?!= myURL(); ?>?page=broadcast">
+        <i class="material-icons">campaign</i>
+        <span>Broadcast WA</span>
+      </a>
+    </li>
+    <li>
+      <a href="<?!= getLogoutUrl() ?>">
+        <i class="material-icons">logout</i>
+        <span>Log Out</span>
+      </a>
+    </li>
+  </ul>
+</nav>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+  const currentPage = document.body.id;
+
+  // Hapus kelas 'active' dari semua tautan menu
+  document.querySelectorAll('.sidebar-menu a').forEach(link => {
+    link.classList.remove('active');
+    const parentLi = link.closest('li');
+    if (parentLi) parentLi.classList.remove('active');
+  });
+
+  // Tambahkan kelas 'active' pada tautan yang sesuai
+  document.querySelectorAll('.sidebar-menu a').forEach(link => {
+    const href = link.getAttribute('href');
+    if (href.includes(`page=${currentPage}`)) {
+      link.classList.add('active');
+      const parentLi = link.closest('li');
+      if (parentLi) parentLi.classList.add('active');
+
+      // Jika berada dalam dropdown, buka dropdown tersebut
+      const dropdown = link.closest('.dropdown');
+      if (dropdown) {
+        dropdown.classList.add('open');
+        const toggle = dropdown.querySelector('.dropdown-toggle');
+        if (toggle) toggle.classList.add('active');
+      }
+    }
+  });
+
+  // Tambahkan event listener untuk toggle dropdown
+  document.querySelectorAll('.dropdown-toggle').forEach(toggle => {
+    toggle.addEventListener('click', function() {
+      const dropdown = this.closest('.dropdown');
+      dropdown.classList.toggle('open');
+    });
+  });
+});
+</script>

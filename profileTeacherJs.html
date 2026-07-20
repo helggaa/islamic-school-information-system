@@ -1,0 +1,181 @@
+<script>
+  var dataSTD = [];
+  var dataFile = [];
+
+  // Initialize data when page loads
+  $(document).ready(function() {
+    loadTeacherData();
+    loadDocumentData();
+  });
+
+  function loadTeacherData() {
+    google.script.run.withSuccessHandler((result) => {
+      dataSTD = result || [];
+      console.log('Teacher data loaded:', dataSTD.length, 'records');
+    }).withFailureHandler((error) => {
+      console.error('Error loading teacher data:', error);
+      dataSTD = [];
+    }).getData('Teacher');
+  }
+
+  function loadDocumentData() {
+    google.script.run.withSuccessHandler((result) => {
+      dataFile = result || [];
+      console.log('Document data loaded:', dataFile.length, 'records');
+    }).withFailureHandler((error) => {
+      console.error('Error loading document data:', error);
+      dataFile = [];
+    }).getData('Dokumen');
+  }
+
+  function searchLogin() {
+    let id = $('#searchID').val();
+    
+    // Check if dataSTD is loaded and is an array
+    if (!Array.isArray(dataSTD)) {
+      console.error('dataSTD is not an array:', dataSTD);
+      Swal.fire('Error', 'Data belum dimuat dengan benar. Silakan refresh halaman.', 'error');
+      return;
+    }
+    
+    let item = dataSTD.filter(r => r[1] == id);  // Teacher information
+    let item2 = dataFile.filter(r => r[1] == id); // File search
+    
+    if (item.length > 0 || item2.length > 0) {
+      $('#wrapper').show();
+      $('#formLog').hide();
+      
+      if (item.length > 0) {
+        $('#idSTD2').val(item[0][1]);
+        $('#idSTD').text(item[0][1]);
+        $('#idSTD3').val(item[0][1]);
+        $('#stdname').text(item[0][4]);
+        $('#imgSTD').attr("src", item[0][14] || "https://via.placeholder.com/150");
+        $('#roomname').text("NIP : " + item[0][1]);
+        $('#stdID').text("Nama : " + item[0][4]);
+        
+        if (typeof createTable === 'function') {
+          createTable(item);
+        }
+        
+        if (typeof tableAllGread === 'function') {
+          google.script.run.withSuccessHandler(tableAllGread).search(item[0][1]);
+        }
+      }
+      
+      if (typeof tableAll === 'function') {
+        tableAll(item2);
+      }
+    } else {
+      Swal.fire('Kata sandinya salah!');
+    }
+  }
+
+  // Document Achievement
+  function saveForm(obj) {
+    event.preventDefault();
+    JsLoadingOverlay.show();
+    
+    google.script.run.withSuccessHandler(() => {
+      JsLoadingOverlay.hide();
+      Swal.fire('Berhasil disimpan.');
+      
+      // Reload document data
+      loadDocumentData();
+      $('#exampleModal').modal('hide');
+    }).withFailureHandler((error) => {
+      JsLoadingOverlay.hide();
+      Swal.fire('Error', 'Gagal menyimpan data: ' + error, 'error');
+    }).saveData(obj);
+  }
+
+  // Edit Image
+  function formEditIMG(obj) {
+    event.preventDefault();
+    JsLoadingOverlay.show();
+    
+    google.script.run.withSuccessHandler(() => {
+      JsLoadingOverlay.hide();
+      Swal.fire('Berhasil disimpan.');
+      
+      // Reload teacher data
+      loadTeacherData();
+    }).withFailureHandler((error) => {
+      JsLoadingOverlay.hide();
+      Swal.fire('Error', 'Gagal mengupload gambar: ' + error, 'error');
+    }).saveEditIMG(obj);
+  }
+
+  function reLoad() {
+    Swal.fire('Anda Berhasil Keluar');
+    google.script.run.withSuccessHandler(function(url) {
+      window.open(url, '_top');
+    }).getURL();
+  }
+
+  function resetForm() {
+    $('#idNum').val('');
+    $('#input1').val('');
+    $('#input2').val('');
+    $('#input3').val('');
+    $('#file1').val('');
+  }
+
+  // Auto-load teacher data when page loads
+  function loadTeacherProfileData() {
+    google.script.run.withSuccessHandler(function(session) {
+      if (session.loggedIn && session.role === 'teacher' && session.email) {
+        // Get teacher data directly by email
+        google.script.run.withSuccessHandler(function(teacher) {
+          if (teacher && Array.isArray(teacher)) {
+            let item2 = dataFile.filter(r => r[1] == teacher[1]); // Files for this teacher
+            
+            $('#wrapper').show();
+            $('#formLog').hide();
+            $('#idSTD2').val(teacher[1]); // NIP
+            $('#idSTD').text(teacher[1]); // NIP
+            $('#idSTD3').val(teacher[1]); // NIP
+            $('#stdname').text(teacher[4]); // Teacher name
+            
+            // Handle photo URL
+            if (teacher[14]) {
+              const match = teacher[14].match(/[-\w]{25,}/);
+              if (match) {
+                const fileId = match[0];
+                $('#imgSTD').attr("src", "https://drive.google.com/thumbnail?id=" + fileId + "&sz=w150-h150");
+              } else {
+                $('#imgSTD').attr("src", teacher[14]);
+              }
+            } else {
+              $('#imgSTD').attr("src", "https://via.placeholder.com/150");
+            }
+            
+            $('#roomname').text("NIP : " + teacher[1]);
+            $('#stdID').text("Nama : " + teacher[4]);
+            
+            if (typeof createTable === 'function') {
+              createTable([teacher]);
+            }
+            if (typeof tableAll === 'function') {
+              tableAll(item2);
+            }
+          } else {
+            console.error('Teacher data is not in expected format:', teacher);
+          }
+        }).withFailureHandler(function(error) {
+          console.error('Error getting teacher data:', error);
+        }).getTeacherByEmail(session.email);
+      }
+    }).getSessionInfo();
+  }
+
+  // Load teacher profile data when page is ready
+  $(document).ready(function() {
+    // Load the main data first
+    loadTeacherData();
+    loadDocumentData();
+    
+    // Then load the profile data
+    setTimeout(loadTeacherProfileData, 500);
+  });
+</script>

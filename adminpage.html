@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <base target="_top">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Data</title>
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.datatables.net/1.13.3/css/dataTables.bootstrap5.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/5.2.0/css/bootstrap.min.css">
+
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+
+  <?!= include('dashboardAdminStyle'); ?>
+
+
+  <!-- See JavaScript.html file -->
+  <?!= include('JavaScript'); ?>
+  <!-- See stylecss.html file -->
+  <?!= include('Stylecss'); ?>
+
+</head>
+
+<body id="adminpage">
+  <?!= include('sidebar'); ?>
+
+
+  <main class="main-content">
+    <div class="content">
+      <div class="container-dark py-2">
+        <div class="row g-2 justify-content-start">
+          <div class="col">
+
+            <button type="button" class="btn btn-success" style="float:right; margin-right: 1em; margin-top: 5px;"
+              data-bs-toggle="collapse" data-bs-target="#menu"><i class="fa-solid fa-bars fa-lg"></i></button>
+
+            <button class="btn btn-primary" type="button"
+              style="width:90px; float:right; margin-right: 0.5em; margin-top: 5px;" id="tambah" data-bs-toggle='modal'
+              data-bs-target="#myModal"><i class="fa-solid fa-plus"></i> Input</button>
+
+            <button class="btn btn-primary" type="button"
+              style="width:90px; float:right; margin-right: 0.5em; margin-top: 5px;" onclick="logout()">
+              Log out
+            </button>
+
+          </div>
+        </div>
+      </div>
+
+      <div class="container-fluid">
+        <!-- The Modal Form -->
+        <div class="modal" id="myModal" data-bs-backdrop="static" data-bs-keyboard="false">
+          <div class="modal-dialog modal-lg modal-dialog-scrollable">
+            <div class="modal-content">
+              <!-- Modal Header -->
+              <div class="modal-header">
+                <h5>Form</h5>
+                <button type="button" id="btn-close" class="btn-close" data-bs-dismiss="modal"
+                  onclick="clearForm();"></button>
+              </div>
+              <!-- Modal body -->
+              <div class="modal-body">
+                <!-- See Form.html file -->
+                <?!= include('Form'); ?>
+              </div>
+              <!-- Modal footer -->
+              <div class="modal-footer">
+                <button type="submit" class="btn btn-primary btn-sm" form="myForm">Submit</button>
+                <button type="reset" class="btn btn-secondary btn-sm" value="Reset" form="myForm">Reset</button>
+                <button type="button" class="btn btn-danger btn-sm" data-bs-dismiss="modal">Close</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- DataTable  -->
+      <div class="container-fluid">
+        <?!= include('DataTable'); ?>
+        <!-- See DataTable.html File -->
+      </div>
+      <?!= include('SpinnerModal'); ?>
+    </div>
+
+
+  </main>
+
+
+
+  <script>
+    function logout() {
+      google.script.run.withSuccessHandler(AfterLogOut).logoutUser();
+    }
+
+    function AfterLogOut() {
+      document.getElementById("myid").click();
+    }
+  </script>
+
+</body>
+
+</html>

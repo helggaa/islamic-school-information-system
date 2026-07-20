@@ -1,0 +1,412 @@
+<link href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css" rel="stylesheet">
+<script src="https://code.jquery.com/jquery-3.7.0.js"></script>
+<script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+<link href="https://cdn.datatables.net/responsive/2.2.9/css/responsive.dataTables.min.css" rel="stylesheet">
+<script src="https://cdn.datatables.net/responsive/2.2.9/js/dataTables.responsive.min.js"></script>
+
+<div class="card">
+  <div class="card-header bg-transparent border-0">
+    <h4>Edit Nilai Siswa</h4>
+    
+    <div class="row mb-4">
+      <div class="col-md-3">
+        <label class="form-label">Pilih Kelas:</label>
+        <select id="classSelect" class="form-select" onchange="handleClassChange()">
+          <option value="">-- Pilih Kelas --</option>
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">Pilih Mata Pelajaran:</label>
+        <select id="subjectSelect" class="form-select" onchange="handleSubjectChange()">
+          <option value="">-- Pilih Mata Pelajaran --</option>
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">Semester:</label>
+        <select id="semesterSelect" class="form-select" onchange="handleSemesterChange()">
+          <option value="1">Semester 1</option>
+          <option value="2">Semester 2</option>
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">Tahun Ajaran:</label>
+        <select id="tahunAjaranSelect" class="form-select" onchange="handleTahunAjaranChange()">
+          <option value="">-- Pilih Tahun Ajaran --</option>
+        </select>
+      </div>
+    </div>
+
+    <div id="gradesSection" style="display: none;">
+      <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <h5 id="tableTitle">Daftar Nilai</h5>
+          <button class="btn btn-success btn-sm" onclick="saveAllGrades()">
+            <i class="fa fa-save"></i> Simpan Semua Perubahan
+          </button>
+        </div>
+        <div class="card-body">
+          <div class="alert alert-info">
+            <i class="fa fa-info-circle"></i> 
+            Sedang mengedit: <strong id="currentClassDisplay"></strong> - 
+            <strong id="currentSubjectDisplay"></strong> - 
+            Semester <strong id="currentSemesterDisplay"></strong> - 
+            Tahun Ajaran <strong id="currentTahunAjaranDisplay"></strong>
+          </div>
+          <div class="table-responsive" id="tableContainer">
+            <!-- Table will be dynamically inserted here -->
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="noDataMessage" class="alert alert-info mt-3" style="display: none;">
+      Pilih Kelas, Mata Pelajaran, Semester, dan Tahun Ajaran untuk mulai mengedit nilai.
+    </div>
+
+    <!-- Loading Spinner -->
+    <div id="loadingSpinner" class="text-center mt-3" style="display: none;">
+      <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">Loading...</span>
+      </div>
+      <p class="mt-2">Memuat data siswa...</p>
+    </div>
+  </div>
+</div>
+
+<script>
+  let currentTeacherEmail = '';
+  let currentTeacherName = '';
+  let currentClassSubjects = [];
+  let currentGrades = [];
+  let currentSemester = '1';
+  let currentKelas = '';
+  let currentSubject = '';
+  let currentTahunAjaran = '';
+  let isDataLoaded = false;
+
+  $(document).ready(function() {
+    google.script.run.withSuccessHandler(function(session) {
+      if (session.loggedIn && session.role === 'teacher') {
+        currentTeacherEmail = session.email;
+        google.script.run.withSuccessHandler(function(teacherName) {
+          currentTeacherName = teacherName;
+          google.script.run.withSuccessHandler(function(subjects) {
+            loadTeacherClasses();
+            loadAcademicYears();
+          }).getAllSubjects();
+        }).getTeacherNameByEmail(currentTeacherEmail);
+        $('#noDataMessage').show();
+      }
+    }).getSessionInfo();
+  });
+
+  function loadAcademicYears() {
+    google.script.run.withSuccessHandler(function(years) {
+      const tahunAjaranSelect = $('#tahunAjaranSelect');
+      tahunAjaranSelect.empty().append('<option value="">-- Pilih Tahun Ajaran --</option>');
+      years.forEach(year => {
+        tahunAjaranSelect.append(`<option value="${year}">${year}</option>`);
+      });
+    }).getAcademicYears();
+  }
+
+  function loadTeacherClasses() {
+    google.script.run.withSuccessHandler(function(classes) {
+      currentClassSubjects = classes;
+      const classSelect = $('#classSelect');
+      const uniqueClasses = [...new Set(classes.map(item => item[0]))];
+      classSelect.empty().append('<option value="">-- Pilih Kelas --</option>');
+      uniqueClasses.forEach(kelas => {
+        classSelect.append(`<option value="${kelas}">${kelas}</option>`);
+      });
+      if (uniqueClasses.length === 0) {
+        $('#noDataMessage').html('Anda tidak mengajar kelas apapun.').removeClass('alert-info').addClass('alert-warning');
+      } else {
+        $('#noDataMessage').hide();
+      }
+    }).getTeacherClassesAndSubjects(currentTeacherEmail);
+  }
+
+  function recreateTable() {
+    $('#tableContainer').html(`
+      <table class="table table-bordered table-striped" id="gradesTable">
+        <thead class="table-primary">
+          <tr>
+            <th width="5%">No</th>
+            <th width="15%">ID Siswa</th>
+            <th width="30%">Nama Siswa</th>
+            <th width="20%">Nilai Angka</th>
+            <th width="20%">Nilai Huruf</th>
+            <th width="10%">Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="gradesTableBody"></tbody>
+      </table>
+    `);
+  }
+
+  function handleClassChange() {
+    const selectedClass = $('#classSelect').val();
+    currentKelas = selectedClass;
+    const subjectSelect = $('#subjectSelect');
+    
+    // Reset everything when class changes
+    subjectSelect.empty().append('<option value="">-- Pilih Mata Pelajaran --</option>');
+    $('#gradesSection').hide();
+    currentSubject = '';
+    currentGrades = [];
+    isDataLoaded = false;
+    
+    // Recreate table
+    recreateTable();
+    
+    if (selectedClass) {
+      const subjectsForClass = currentClassSubjects.filter(item => item[0] === selectedClass);
+      if (subjectsForClass.length > 0) {
+        subjectsForClass.forEach(subject => {
+          subjectSelect.append(`<option value="${subject[1]}">${subject[1]}</option>`);
+        });
+        $('#noDataMessage').hide();
+      } else {
+        $('#noDataMessage').html('Tidak ada mata pelajaran untuk kelas ini.').removeClass('alert-info').addClass('alert-warning').show();
+      }
+    } else {
+      $('#noDataMessage').show();
+    }
+  }
+
+  function handleSubjectChange() {
+    const selectedSubject = $('#subjectSelect').val();
+    currentSubject = selectedSubject;
+    
+    // Reset grades when subject changes
+    $('#gradesSection').hide();
+    currentGrades = [];
+    isDataLoaded = false;
+    
+    // Recreate table for subject change too
+    recreateTable();
+    
+    if (currentKelas && currentSubject && currentSemester && currentTahunAjaran) {
+      loadGrades();
+    }
+  }
+
+  function handleSemesterChange() {
+    const selectedSemester = $('#semesterSelect').val();
+    currentSemester = selectedSemester;
+    
+    // Reset grades when semester changes
+    $('#gradesSection').hide();
+    currentGrades = [];
+    isDataLoaded = false;
+    
+    // Recreate table for semester change too
+    recreateTable();
+    
+    if (currentKelas && currentSubject && currentSemester && currentTahunAjaran) {
+      loadGrades();
+    }
+  }
+
+  function handleTahunAjaranChange() {
+    const selectedTahunAjaran = $('#tahunAjaranSelect').val();
+    currentTahunAjaran = selectedTahunAjaran;
+    
+    // Reset grades when tahun ajaran changes
+    $('#gradesSection').hide();
+    currentGrades = [];
+    isDataLoaded = false;
+    
+    // Recreate table for tahun ajaran change
+    recreateTable();
+    
+    if (currentKelas && currentSubject && currentSemester && currentTahunAjaran) {
+      loadGrades();
+    }
+  }
+
+  function loadGrades() {
+    if (!currentKelas || !currentSubject || !currentSemester || !currentTahunAjaran) {
+      return;
+    }
+    
+    // Show loading spinner
+    $('#loadingSpinner').show();
+    $('#gradesSection').hide();
+    $('#noDataMessage').hide();
+    
+    google.script.run.withSuccessHandler(function(gradesData) {
+      $('#loadingSpinner').hide();
+      currentGrades = gradesData;
+      isDataLoaded = true;
+      displayGradesTable(gradesData, currentKelas, currentSubject);
+    }).withFailureHandler(function(error) {
+      $('#loadingSpinner').hide();
+      $('#noDataMessage').html('Error memuat data: ' + error).removeClass('alert-info').addClass('alert-danger').show();
+    }).getGradesForClassSubject(currentKelas, currentSubject, currentSemester, currentTahunAjaran);
+  }
+
+  function displayGradesTable(gradesData, kelas, subject) {
+    const tableBody = $('#gradesTableBody');
+    tableBody.empty();
+    
+    // Update display info
+    $('#currentClassDisplay').text(kelas);
+    $('#currentSubjectDisplay').text(subject);
+    $('#currentSemesterDisplay').text(currentSemester);
+    $('#currentTahunAjaranDisplay').text(currentTahunAjaran);
+    $('#tableTitle').text(`Nilai ${subject} - ${kelas} - Semester ${currentSemester} - ${currentTahunAjaran}`);
+    
+    if (gradesData.length === 0) {
+      $('#gradesSection').hide();
+      $('#noDataMessage').html('Tidak ada data siswa untuk ' + kelas + ' di Semester ' + currentSemester + ' Tahun Ajaran ' + currentTahunAjaran + '.').removeClass('alert-info').addClass('alert-warning').show();
+      return;
+    }
+    
+    $('#gradesSection').show();
+    $('#noDataMessage').hide();
+    
+    gradesData.forEach((grade, index) => {
+      const row = `
+        <tr>
+          <td class="text-center">${index + 1}</td>
+          <td>${grade.studentID}</td>
+          <td>${grade.studentName}</td>
+          <td>
+            <input type="number" class="form-control form-control-sm numeric-grade" 
+                   value="${grade.numericGrade}" min="0" max="100" step="0.1"
+                   data-student-id="${grade.studentID}" 
+                   data-subject="${subject}"
+                   onchange="updateLetterGrade(this)">
+          </td>
+          <td>
+            <select class="form-control form-control-sm letter-grade" 
+                    data-student-id="${grade.studentID}" 
+                    data-subject="${subject}">
+              <option value="">-- Pilih --</option>
+              <option value="A" ${grade.letterGrade === 'A' ? 'selected' : ''}>A (86-100)</option>
+              <option value="B" ${grade.letterGrade === 'B' ? 'selected' : ''}>B (71-85)</option>
+              <option value="C" ${grade.letterGrade === 'C' ? 'selected' : ''}>C (56-70)</option>
+              <option value="D" ${grade.letterGrade === 'D' ? 'selected' : ''}>D (41-55)</option>
+              <option value="E" ${grade.letterGrade === 'E' ? 'selected' : ''}>E (0-40)</option>
+            </select>
+          </td>
+          <td class="text-center">
+            <button class="btn btn-primary btn-sm" onclick="saveSingleGrade('${grade.studentID}', '${subject}')">
+              <i class="fa fa-save"></i>
+            </button>
+          </td>
+        </tr>
+      `;
+      tableBody.append(row);
+    });
+    
+    // Initialize DataTable with error handling
+    try {
+      // Destroy existing DataTable if any
+      if ($.fn.DataTable.isDataTable('#gradesTable')) {
+        $('#gradesTable').DataTable().destroy();
+      }
+      
+      // Initialize new DataTable
+      $('#gradesTable').DataTable({
+        responsive: true,
+        pageLength: 10,
+        language: {
+          search: "Cari:",
+          lengthMenu: "Tampilkan _MENU_ data per halaman",
+          info: "Menampilkan _START_ sampai _END_ dari _TOTAL_ data",
+          paginate: {
+            previous: "Sebelumnya",
+            next: "Selanjutnya"
+          }
+        },
+        destroy: true
+      });
+    } catch (error) {
+      console.log('DataTable initialization error:', error);
+      // If DataTable fails, at least the table is still functional
+    }
+  }
+
+  function updateLetterGrade(input) {
+    const numericGrade = parseFloat(input.value);
+    const letterSelect = $(input).closest('tr').find('.letter-grade')[0];
+    if (!isNaN(numericGrade)) {
+      let letterGrade = 'E';
+      if (numericGrade >= 86) letterGrade = 'A';
+      else if (numericGrade >= 71) letterGrade = 'B';
+      else if (numericGrade >= 56) letterGrade = 'C';
+      else if (numericGrade >= 41) letterGrade = 'D';
+      letterSelect.value = letterGrade;
+    }
+  }
+
+  function saveSingleGrade(studentID, subject) {
+    if (!isDataLoaded) {
+      alert('Data belum dimuat dengan benar. Silakan pilih kelas, mata pelajaran, semester, dan tahun ajaran terlebih dahulu.');
+      return;
+    }
+    
+    const row = $(`input[data-student-id="${studentID}"]`).closest('tr');
+    const numericGrade = row.find('.numeric-grade').val();
+    const letterGrade = row.find('.letter-grade').val();
+    
+    if (!numericGrade) {
+      alert('Masukkan nilai angka terlebih dahulu');
+      return;
+    }
+    
+    const update = {
+      studentID: studentID,
+      subject: subject,
+      numericGrade: numericGrade,
+      letterGrade: letterGrade,
+      semester: currentSemester,
+      kelas: currentKelas
+    };
+    
+    google.script.run.withSuccessHandler(function(result) {
+      alert('Nilai berhasil disimpan!');
+    }).updateMultipleGrades([update], currentTeacherEmail, currentSemester, currentTahunAjaran);
+  }
+
+  function saveAllGrades() {
+    if (!isDataLoaded) {
+      alert('Data belum dimuat dengan benar. Silakan pilih kelas, mata pelajaran, semester, dan tahun ajaran terlebih dahulu.');
+      return;
+    }
+    
+    const changes = [];
+    
+    $('.numeric-grade').each(function() {
+      const studentID = $(this).data('student-id');
+      const subject = $(this).data('subject');
+      const numericGrade = $(this).val();
+      const letterGrade = $(this).closest('tr').find('.letter-grade').val();
+      
+      if (numericGrade && numericGrade !== '') {
+        changes.push({
+          studentID: studentID,
+          subject: subject,
+          numericGrade: numericGrade,
+          letterGrade: letterGrade,
+          semester: currentSemester,
+          kelas: currentKelas
+        });
+      }
+    });
+    
+    if (changes.length === 0) {
+      alert('Tidak ada perubahan untuk disimpan');
+      return;
+    }
+    
+    if (confirm(`Simpan ${changes.length} perubahan nilai untuk ${currentKelas} - ${currentSubject} - Semester ${currentSemester} - ${currentTahunAjaran}?`)) {
+      google.script.run.withSuccessHandler(function(result) {
+        alert(result);
+      }).updateMultipleGrades(changes, currentTeacherEmail, currentSemester, currentTahunAjaran);
+    }
+  }
+</script>

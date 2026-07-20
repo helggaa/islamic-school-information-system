@@ -1,0 +1,236 @@
+<script>
+function createTable(datas) {
+  if (datas && datas.length > 0) {
+    let result = "";
+    const teacher = datas[0];
+    console.log('Creating table with teacher data:', teacher);
+    
+    // Get masa kerja value and format it
+    let masaKerjaDisplay = teacher[12] || 'N/A';
+    if (masaKerjaDisplay !== 'N/A') {
+      // Remove any non-numeric characters for display
+      masaKerjaDisplay = masaKerjaDisplay.toString().replace(/[^0-9.,]/g, '').replace(',', '.');
+      masaKerjaDisplay = isNaN(parseFloat(masaKerjaDisplay)) ? masaKerjaDisplay : parseFloat(masaKerjaDisplay);
+    }
+
+    result += "<tr class='hide'>";
+    result += "<td><i class='bx bxs-check-circle'></i> ID Guru</td>";
+    result += "<td class='form-data'>" + (teacher[0] || 'N/A') + "</td>";
+    result += "<td><i class='bx bxs-check-circle'></i> Waktu Update</td>";
+    result += "<td class='form-data'>" + (teacher[16] || 'N/A') + "</td>";
+    result += "</tr>";
+
+    result += "<tr>";
+    result += "<td><i class='bx bxs-check-circle'></i> NIP</td>";
+    result += "<td class='form-data' data-field='nip'>" + (teacher[1] || 'N/A') + "</td>";
+    result += "<td><i class='bx bxs-check-circle'></i> Email</td>";
+    result += "<td class='form-data' data-field='email'>" + (teacher[2] || 'N/A') + "</td>";
+    result += "</tr>";
+
+    result += "<tr>";
+    result += "<td><i class='bx bxs-check-circle'></i> Nama Lengkap</td>";
+    result += "<td class='form-data' data-field='nama'>" + (teacher[4] || 'N/A') + "</td>";
+    result += "<td><i class='bx bxs-check-circle'></i> Status</td>";
+    result += "<td class='form-data' data-field='status'>" + (teacher[9] || 'N/A') + "</td>";
+    result += "</tr>";
+
+    result += "<tr>";
+    result += "<td><i class='bx bxs-check-circle'></i> Jenis Kelamin</td>";
+    result += "<td class='form-data' data-field='gender'>" + (teacher[5] || 'N/A') + "</td>";
+    result += "<td><i class='bx bxs-check-circle'></i> Golongan</td>";
+    result += "<td class='form-data' data-field='golongan'>" + (teacher[10] || 'N/A') + "</td>";
+    result += "</tr>";
+
+    result += "<tr>";
+    result += "<td><i class='bx bxs-check-circle'></i> Tempat Lahir</td>";
+    result += "<td class='form-data' data-field='tempatLahir'>" + (teacher[6] || 'N/A') + "</td>";
+    result += "<td><i class='bx bxs-check-circle'></i> Pendidikan</td>";
+    result += "<td class='form-data' data-field='pendidikan'>" + (teacher[11] || 'N/A') + "</td>";
+    result += "</tr>";
+
+    result += "<tr>";
+    result += "<td><i class='bx bxs-check-circle'></i> Tanggal Lahir</td>";
+    result += "<td class='form-data' data-field='tanggalLahir'>" + (teacher[7] || 'N/A') + "</td>";
+    result += "<td><i class='bx bxs-check-circle'></i> Jabatan</td>";
+    result += "<td class='form-data' data-field='jabatan'>" + (teacher[13] || 'N/A') + "</td>";
+    result += "</tr>";
+
+    result += "<tr>";
+    result += "<td><i class='bx bxs-check-circle'></i> Mata Pelajaran</td>";
+    result += "<td class='form-data' data-field='mataPelajaran'>" + (teacher[8] || 'N/A') + "</td>";
+    result += "<td><i class='bx bxs-check-circle'></i> Masa Kerja</td>";
+    result += "<td class='form-data' data-field='masaKerja'>" + masaKerjaDisplay + "</td>";
+    result += "</tr>";
+
+    result += "<tr>";
+    result += "<td><i class='bx bxs-check-circle'></i> No. Kontak</td>";
+    result += "<td class='form-data' data-field='noHp'>" + (teacher[15] || 'N/A') + "</td>";
+    result += "<td><i class='bx bxs-check-circle'></i> Foto Profil</td>";
+    result += "<td class='form-data'>";
+    if (teacher[14] && teacher[14].trim() !== "") {
+      result += "<a href='" + teacher[14] + "' target='_blank'>Lihat Foto</a>";
+    } else {
+      result += "N/A";
+    }
+    result += "</td>";
+    result += "</tr>";
+
+    // Add password row (hidden by default, can be edited)
+    result += "<tr class='hide'>";
+    result += "<td><i class='bx bxs-check-circle'></i> Password</td>";
+    result += "<td class='form-data' data-field='password'>" + (teacher[3] || 'N/A') + "</td>";
+    result += "<td colspan='2'><small class='text-muted'>Password hanya terlihat saat edit</small></td>";
+    result += "</tr>";
+
+    document.getElementById('teacherProfileTable').innerHTML = result;
+  } else {
+    document.getElementById('teacherProfileTable').innerHTML = 
+      "<tr><td colspan='4' class='text-center'>No teacher data found</td></tr>";
+  }
+}
+
+// Tombol Edit
+$(document).on("click", ".edit", function () {
+  $(this).closest(".card").find(".form-data").each(function () {
+    var currentText = $(this).text().trim();
+    var fieldName = $(this).data('field');
+    
+    if (fieldName === 'gender' || fieldName === 'status' || fieldName === 'golongan') {
+      // Create dropdown for these fields
+      var options = {
+        'gender': ['Laki-laki', 'Perempuan'],
+        'status': ['-', 'PNS', 'CPNS', 'Guru Tidak Tetap', 'Honorer', 'Pegawai Pemerintah Perjanjian Kerja', 'Karyawan Tetap', 'Karyawan Honorer', 'Guru Tetap Yayasan'],
+        'golongan': ['-', 'II/d', 'III/a', 'III/b', 'III/c', 'III/d', 'IV/a', 'IV/b', 'IV/c', 'IV/d', 'IV/e']
+      };
+      
+      var selectHtml = '<select class="form-select form-select-sm" name="' + fieldName + '">';
+      options[fieldName].forEach(option => {
+        selectHtml += '<option value="' + option + '" ' + (option === currentText ? 'selected' : '') + '>' + option + '</option>';
+      });
+      selectHtml += '</select>';
+      $(this).html(selectHtml);
+    } else if (fieldName === 'jabatan') {
+      // Create checkbox group for jabatan
+      var jabatanOptions = [
+        'Kepala Sekolah', 'Guru', 'Waka Kurikulum', 'Waka Kesiswaan', 
+        'Waka Sarpras', 'Waka Humas', 'Staff TU', 'Bendahara', 
+        'Pustakawan', 'Laboran', 'BP/BK', 'Penjaga Sekolah', 'Wali Kelas'
+      ];
+      
+      var currentJabatan = currentText.split(',').map(j => j.trim());
+      var checkboxHtml = '<div class="jabatan-checkboxes" style="max-height: 120px; overflow-y: auto;">';
+      jabatanOptions.forEach(option => {
+        var isChecked = currentJabatan.includes(option);
+        checkboxHtml += '<div class="form-check">';
+        checkboxHtml += '<input class="form-check-input" type="checkbox" name="jabatan" value="' + option + '" ' + (isChecked ? 'checked' : '') + '>';
+        checkboxHtml += '<label class="form-check-label">' + option + '</label>';
+        checkboxHtml += '</div>';
+      });
+      checkboxHtml += '</div>';
+      $(this).html(checkboxHtml);
+    } else if (fieldName === 'tanggalLahir') {
+      // Date input for tanggal lahir
+      $(this).html('<input type="date" class="form-control form-control-sm" name="' + fieldName + '" value="' + formatDateForInput(currentText) + '">');
+    } else {
+      // Regular text input
+      $(this).html('<input type="text" class="form-control form-control-sm" name="' + fieldName + '" value="' + currentText + '">');
+    }
+  });
+  
+  $(this).closest(".titleSTD").find(".add, .edit").toggle();
+});
+
+// Helper function to format date for input[type="date"]
+function formatDateForInput(dateString) {
+  if (!dateString || dateString === 'N/A') return '';
+  
+  // Handle various date formats
+  var date = new Date(dateString);
+  if (isNaN(date.getTime())) {
+    // Try DD-MM-YYYY format
+    var parts = dateString.split('-');
+    if (parts.length === 3) {
+      date = new Date(parts[2], parts[1] - 1, parts[0]);
+    }
+  }
+  
+  if (!isNaN(date.getTime())) {
+    return date.toISOString().split('T')[0];
+  }
+  return '';
+}
+
+// Tombol Simpan
+$(document).on("click", ".add", function () {
+  if (confirm("Apakah Anda yakin ingin menyimpan perubahan?")) {
+    JsLoadingOverlay.show();
+
+    // CHANGE: Use let instead of const since we might reassign it
+    let teacherId = document.getElementById('idSTD2').value;
+    
+    console.log('Teacher ID from idSTD2:', teacherId);
+    
+    // If still wrong, let's try to get it from the first table cell that should contain ID
+    if (!teacherId || teacherId === 'non PNS/BKN') {
+        // Try to get from the table data
+        const firstTableRow = document.querySelector('#teacherProfileTable tr:first-child');
+        if (firstTableRow) {
+            const idCell = firstTableRow.querySelector('td:nth-child(2)');
+            if (idCell) {
+                teacherId = idCell.textContent.trim();
+                console.log('Got Teacher ID from table:', teacherId);
+            }
+        }
+    }
+
+    // Rest of the code remains the same...
+    // Final validation
+    if (!teacherId || !teacherId.startsWith('T-')) {
+      JsLoadingOverlay.hide();
+      Swal.fire('Error!', 'ID guru tidak valid. Silakan refresh halaman.', 'error');
+      return;
+    }
+
+    const formData = [
+      teacherId, // [0] ID
+      // ... rest of form data
+    ];
+
+    console.log('Sending form data:', formData);
+
+    google.script.run.withSuccessHandler((result) => {
+      JsLoadingOverlay.hide();
+      
+      if (result.success) {
+        Swal.fire('Berhasil!', 'Data berhasil diperbarui.', 'success');
+        
+        if (result.emailChanged) {
+          google.script.run.withSuccessHandler(() => {
+            console.log('Session email updated');
+          }).updateSessionEmail(result.newEmail);
+        }
+        
+        setTimeout(() => {
+          location.reload();
+        }, 1500);
+        
+      } else {
+        Swal.fire('Error!', 'Gagal memperbarui data: ' + result.error, 'error');
+      }
+      
+    }).withFailureHandler((error) => {
+      JsLoadingOverlay.hide();
+      Swal.fire('Error!', 'Gagal memperbarui data: ' + error, 'error');
+    }).saveEditTeacherProfile(formData);
+  }
+});
+
+// Get selected jabatan values as comma-separated string
+function getSelectedJabatanValues() {
+  const selected = [];
+  $('input[name="jabatan"]:checked').each(function() {
+    selected.push($(this).val());
+  });
+  return selected.join(', ');
+}
+</script>

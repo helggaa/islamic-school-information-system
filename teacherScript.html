@@ -1,0 +1,469 @@
+<script src="https://code.jquery.com/jquery-3.5.1.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/5.2.0/js/bootstrap.bundle.min.js"> </script>
+<script src="https://cdn.datatables.net/1.13.3/js/jquery.dataTables.min.js"> </script>
+<script src="https://cdn.datatables.net/1.13.3/js/dataTables.bootstrap5.min.js"> </script>
+<script src="https://cdn.datatables.net/responsive/2.4.0/js/dataTables.responsive.min.js"> </script>
+<script src="https://cdn.datatables.net/responsive/2.4.0/js/responsive.bootstrap5.min.js"> </script>
+<script src="https://cdn.datatables.net/v/bs5/jszip-2.5.0/b-2.3.5/b-html5-2.3.5/datatables.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/pdfmake.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/vfs_fonts.js"></script>
+<script src="https://cdn.datatables.net/v/bs4/b-2.4.2/b-colvis-2.4.2/datatables.min.js"></script>
+<script src="https://cdn.datatables.net/select/1.7.0/js/dataTables.select.min.js"></script>
+<link rel="stylesheet"
+  href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-multiselect/0.9.15/css/bootstrap-multiselect.css">
+<script
+  src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-multiselect/0.9.15/js/bootstrap-multiselect.min.js"></script>
+
+
+
+<script>
+  /**
+   * Prevent forms from submitting.
+   * */
+
+  function preventFormSubmit() {
+    var forms = document.querySelectorAll('form');
+    for (var i = 0; i < forms.length; i++) {
+      forms[i].addEventListener('submit', function (event) {
+        event.preventDefault();
+      });
+    }
+  }
+
+  window.addEventListener("load", functionInit, true);
+  window.addEventListener("beforeunload", falseState, true);
+
+  /**
+   * INITIALIZE FUNCTIONS ONLOAD
+   * */
+
+  function functionInit() {
+    $('#spinnerModal').modal('show');
+    preventFormSubmit();
+    getAllTeacherData();
+  }
+
+
+  /**
+   * HANDLE FORM SUBMISSION
+   * */
+
+  function handleTeacherFormSubmit(formObject) {
+    const nipInput = document.getElementById('nip');
+    let nip = nipInput.value.trim();
+
+    if (nip === "-") {
+      nip = "non PNS/BKN";
+      nipInput.value = nip;
+    }
+
+    // NIP validation
+    const numberPattern = /^\d{18}$/;
+    if (nip !== "non PNS/BKN" && !numberPattern.test(nip)) {
+      Swal.fire({
+        icon: 'error',
+        title: 'NIP tidak valid',
+        text: 'Please input number: NIP harus terdiri dari 18 digit angka atau "-" jika non PNS/BKN.'
+      });
+      return;
+    }
+
+    $('#spinnerModal').modal('show');
+    google.script.run.withSuccessHandler(createTable).processTeacherForm(formObject);
+
+    setTimeout(function () {
+      $('#myModal').modal('hide');
+    }, 2000);
+
+    document.getElementById("message").innerHTML =
+      "<div class='alert alert-warning' role='alert'>Data berhasil ditambahkan!.</div>";
+
+    var oTable = $('#dataTable').dataTable();
+    oTable.fnSetColumnVis(0, true);
+  }
+
+  function refreshApp(newHtml) {
+    $('#spinnerModal').modal('show');
+    falseState();
+    document.open();
+    document.write(newHtml);
+    document.close();
+    $('#myModal').modal('hide');
+  }
+
+  function falseState() {
+    var dtTable = $('#dataTable').DataTable();
+    dtTable.state.clear();//Clear State
+    dtTable.destroy();//Destroy
+  }
+
+  /**
+   * Clear form when pop-up is closed.  
+   * */
+
+  function clearForm() {
+    document.getElementById("message").innerHTML = "";
+    document.getElementById("myForm").reset();
+
+    // Tambahkan ini untuk hapus preview file lama
+    document.getElementById("file1Preview").innerHTML = "";
+  }
+
+  /**
+   * hide colom 1  
+   * */
+  function backhideCol0() {
+    var oTable = $('#dataTable').dataTable();
+    oTable.fnSetColumnVis(0, false);
+  }
+
+  /**
+   * GET ALL DATA
+   * */
+
+  function getAllTeacherData() {
+    //$('#spinnerModal').modal('show');
+    //document.getElementById('dataTable').innerHTML = "";
+    google.script.run.withSuccessHandler(createTable).getAllTeacherData();
+  }
+
+  /**
+   * CREATE THE DATA TABLE
+   * */
+
+  function createTable(dataArray) {
+    document.getElementById("myForm").reset();
+    document.getElementById("message").innerHTML = "";
+    $('#spinnerModal').modal('hide');
+    if (dataArray) {
+      var result = "<div>" +
+        "<table class='table table-sm' style='font-size:1em'>" +
+        "<thead style='white-space: nowrap'>" +
+        "<tr>" +
+        //Change table headings to match with the Google Sheet                            
+        "<th scope='col'>ID</th>" +
+        "<th scope='col'>NIP</th>" +
+        "<th scope='col'>EMAIL</th>" +
+        "<th scope='col'>PASSWORD</th>" +
+        "<th scope='col'>NAMA</th>" +
+        "<th scope='col'>GENDER</th>" +
+        "<th scope='col'>TEMPAT LAHIR</th>" +
+        "<th scope='col'>TANGGAL LAHIR</th>" +
+        "<th scope='col'>MATA PELAJARAN</th>" +
+        "<th scope='col'>STATUS</th>" +
+        "<th scope='col'>GOLONGAN</th>" +
+        "<th scope='col'>PENDIDIKAN</th>" +
+        "<th scope='col'>MASA KERJA(tahun)</th>" +
+        "<th scope='col'>JABATAN</th>" +
+        "<th scope='col'>FOTO GURU</th>" +
+        "<th scope='col'>No.KONTAK</th>" +
+        "<th scope='col'>Waktu Update</th>" +
+        "<th scope='col'>edit/delete data</th>" +
+        "<th scope='col'></th>" +
+        "</tr>" +
+        "</thead>";
+      for (var i = 0; i < dataArray.length; i++) {
+        result += "<tr>";
+
+        for (var j = 0; j < dataArray[i].length; j++) {
+          result += "<td>" + dataArray[i][j] + "</td>";
+        }
+        result += "<td><i class='fa fa-duotone fa-pen-to-square' style='font-size:15px;color:#B8860B' data-bs-toggle='modal' data-bs-target='#myModal' onclick='editData(this);'></i></td>";
+        result += "<td><i class='fa fa-sharp fa-solid fa-trash' style='font-size:15px;color:#B22222' onclick='deleteTeacherData(this);'></i></td>";
+        result += "</tr>";
+      }
+      result += "</table></div>";
+      var div = document.getElementById('dataTable');
+      div.innerHTML = result;
+      $(document).ready(function () {
+        $('#dataTable').DataTable({
+          destroy: true,
+          select: true,
+          responsive: true,
+          scrollX: true,
+          select: true,
+          stateSave: true,
+          ordering: true,
+          order: [[0, 'desc']],
+          pageLength: 5,
+          lengthMenu: [
+            [5, 10, 25, 50, 100, -1],
+            ['5', '10', '25', '50', '100', 'All']
+          ],
+
+          //merubah ukuran kolom paging dan search
+
+          "dom": "<'row'<'col-6'l><'col-6'f>>" +
+            "<'row'<'col-sm-12'tr>>" +
+            "<'row'<'col-sm-12 col-md-5'i><'col-sm-12 col-md-7'p>>",
+          // ganti bahasa/info di datatable
+          language: {
+            lengthMenu: "_MENU_ ",
+            zeroRecords: "tidak ditemukan",
+            info: '<i class="fas fa-angle-double-left"></i> _START_ ke _END_ dari _TOTAL_ <i class="fas fa-angle-double-right"></i>',
+            infoEmpty: "menampilkan 0 ke 0 dari 0 baris",
+            infoFiltered: "(dari _MAX_ baris data)",
+            infoPostFix: "",
+            search: '<i class="fas fa-search" fa-2x></i> :',
+            url: "",
+            paginate: {
+              first: "awal",
+              previous: '<i class="fas fa-chevron-left fa-lg" ></i>',
+              next: '<i class="fas fa-chevron-right fa-lg"></i>',
+              last: "akhir"
+            },
+          },
+
+
+
+          columnDefs: [{
+            targets: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18],
+            className: 'all',
+          },
+          {
+            targets: [0],
+            visible: false, //hide kolom pertama
+            searchable: true,
+          },
+
+          {
+            targets: [14], // Column for Foto ktp
+            className: 'dt-body-center',
+            "render": function (data, type, row, meta) {
+              if (type === 'display') {
+                if (data && data.trim() !== "" && data.length > 20) {
+                  return `<a href="${data}" target="_blank">
+                              <i class="fa fa-file" style="font-size:15px;color:black"></i>
+                          </a>`;
+                }
+                else {
+                  return 'N/A';
+                }
+              }
+              return data;
+            }
+          },
+          ],
+
+          initComplete: function () {
+            var column1 = this.api().column(5); //colom 6 adalah kolom gender
+            var select = $('#filterGender')
+              .on('change', function () {
+                var val = $(this).val();
+                column1.search(val ? '^' + $(this).val() + '$' : val, true, false).draw();
+              });
+            column1.data().unique().sort().each(function (d, j) {
+              select.append('<option value="' + d + '">' + d + '</option>');
+            });
+            var exist1 = {};
+            $('#filterGender > option').each(function () {
+              if (exist1[$(this).val()])
+                $(this).remove();
+              else
+                exist1[$(this).val()] = true;
+            });
+
+            var column2 = this.api().column(8); //colom 18 adalah MATA PELAJARAN
+            var select = $('#filterKos')
+              .on('change', function () {
+                var val = $(this).val();
+                column2.search(val ? '^' + $(this).val() + '$' : val, true, false).draw();
+              });
+            column2.data().unique().sort().each(function (d, j) {
+              select.append('<option value="' + d + '">' + d + '</option>');
+            });
+            var exist2 = {};
+            $('#filterKos > option').each(function () {
+              if (exist2[$(this).val()])
+                $(this).remove();
+              else
+                exist2[$(this).val()] = true;
+            });
+
+            var table = $('#dataTable').DataTable();
+            var buttons = new $.fn.dataTable.Buttons(table, {
+              buttons: [
+                {
+                  extend: 'excelHtml5',
+                  title: 'Data Laporan',
+                  filename: 'Download_Data_Laporan',
+                  exportOptions: {
+                    orthogonal: 'export',
+                    columns: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17],
+                  }
+                },
+                {
+                  extend: 'pdfHtml5',
+                  title: 'Data Laporan',
+                  filename: 'Download_Data_Laporan',
+                  orientation: 'landscape',
+                  pageSize: "A3",
+                  customize: function (doc) {
+                    doc.pageMargins = [10, 10, 10, 10];
+                  },
+                  exportOptions: {
+                    orthogonal: 'export',
+                    columns: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17],
+                  }
+                },
+                {
+                  extend: 'copyHtml5',
+                  exportOptions: {
+                    orthogonal: 'export',
+                    columns: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17],
+                  }
+                },
+                {
+                  extend: 'csvHtml5',
+                  title: 'Data Laporan',
+                  filename: 'Download_Data_Laporan',
+                  exportOptions: {
+                    orthogonal: 'export',
+                    columns: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17],
+                  }
+                },
+              ],
+            }).container().appendTo($('#buttons'));
+            $('#excel').on('click', function () {
+              $('.buttons-excel').click()
+            });
+            $('#pdf').on('click', function () {
+              $('.buttons-pdf').click()
+            });
+            $('#copy').on('click', function () {
+              $('.buttons-copy').click()
+            });
+            $('#csv').on('click', function () {
+              $('.buttons-csv').click()
+            });
+
+            //Show/hide kolom            
+            document.querySelectorAll('a.dropdown-item').forEach((el) => {
+              el.addEventListener('click', function (e) {
+                e.preventDefault();
+
+                let columnIdx = e.target.getAttribute('data-column');
+                let column = table.column(columnIdx);
+
+                // Toggle the visibility
+                column.visible(!column.visible());
+              });
+            });
+
+            // cari tanggal/filter tanggal
+            $.fn.dataTable.ext.search.push(
+              function (settings, data, dataIndex) {
+                var min = $('#min-date').val();
+                var max = $('#max-date').val();
+                var createdAt = data[7] || data[7] || 0; // Sesuaikan kolom table
+                //var createdAt = data[5] || data[5] || 0; // 
+
+                if (
+                  (min == "" || max == "") ||
+                  (moment(createdAt).isSameOrAfter(min) && moment(createdAt).isSameOrBefore(max))
+                ) {
+                  return true;
+                }
+                return false;
+              }
+            );
+
+            $('.filter-datepicker').change(function () {
+              table.draw();
+            });
+
+          },
+        });
+      });
+    }
+  }
+
+
+  /**
+   * DELETE DATA
+   * */
+
+  function deleteTeacherData(el) {
+    var oTable = $('#dataTable').dataTable();
+    // Hide the second column after initialisation
+    oTable.fnSetColumnVis(0, true);
+    Swal.fire({
+      title: 'Apa kamu yakin?',
+      icon: 'warning',
+      html: `<input type="password" id="password" class="swal2-input" placeholder="Input Password">`,
+      showCancelButton: true,
+      confirmButtonColor: '#3085d6',
+      cancelButtonColor: '#d33',
+      cancelButtonText: 'Batal',
+      confirmButtonText: 'Ya, Hapus data ini!',
+      allowOutsideClick: false,
+      preConfirm: () => {
+        var pass = "123";
+        var password = Swal.getPopup().querySelector('#password').value
+        if (password == pass) {
+          var recordId = el.parentNode.parentNode.cells[0].innerHTML;
+          google.script.run.withSuccessHandler(createTable).deleteTeacherData(recordId);
+          oTable.fnSetColumnVis(0, false);
+        } else {
+          Swal.showValidationMessage('Invalid Password')
+        }
+      },
+    }).then((result) => {
+      if (result.isConfirmed) {
+        Swal.fire(
+          'Hapus !',
+          'File telah dihapus!',
+          'success',
+        )
+      } else {
+        Swal.fire(
+          'Batal !',
+          'Batal hapus file ini :)',
+          'error',
+        )
+        oTable.fnSetColumnVis(0, false);
+      }
+    });
+  }
+
+  /** 
+   * EDIT DATA
+   * https://stackoverflow.com/a/32377357/2391195
+   * */
+
+  function editData(el) {
+    var oTable = $('#dataTable').dataTable();
+    // // Hide/show the column after initialisation
+    oTable.fnSetColumnVis(0, true);
+    var recordId = el.parentNode.parentNode.cells[0].innerHTML;
+    google.script.run.withSuccessHandler(populateTeacherForm).getRecordTeacherById(recordId);
+  }
+  /** 
+   * POPULATE FORM
+   * */
+
+  function populateTeacherForm(records) {
+    const rec = records[0];
+    document.getElementById('RecId').value = rec[0];
+    document.getElementById('nip').value = rec[1];
+    document.getElementById('email').value = rec[2];
+    document.getElementById('password').value = rec[3];
+    document.getElementById('nama').value = rec[4];
+    document.getElementById('gender').value = rec[5];
+    document.getElementById('tempatLahir').value = rec[6];
+    document.getElementById('tanggalLahir').value = rec[7];
+    document.getElementById('mataPelajaran').value = rec[8];
+    document.getElementById('status').value = rec[9];
+    document.getElementById('golongan').value = rec[10];
+    document.getElementById('pendidikan').value = rec[11];
+    document.getElementById('masaKerja').value = rec[12];
+    document.getElementById('jabatan').value = rec[13];
+
+    document.getElementById('myFile1').value = '';
+    document.getElementById('file1Preview').innerHTML = `<a href="${rec[14]}" target="_blank">Lihat KTP</a>`;
+
+    document.getElementById('noHp').value = rec[15];
+    document.getElementById("message").innerHTML =
+      `<div class='alert alert-warning' role='alert'>Update [ID: ${rec[0]}]</div>`;
+  }
+</script>

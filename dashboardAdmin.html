@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <base target="_top">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+  <script type="text/javascript" src="https://www.gstatic.com/charts/loader.js"></script>
+  <link rel="stylesheet" href="https://www.w3schools.com/w3css/4/w3.css">
+  <script src='https://kit.fontawesome.com/a076d05399.js' crossorigin='anonymous'></script>
+  <!-- font-awesome@6.2.0 icon Visit -->
+  <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.4.1/css/bootstrap.min.css"
+    integrity="sha384-Vkoo8x4CGsO3+Hhxv8T/Q5PaXtkKtu6ug5TOeNV6gBiFeWPGFN9MuhOf23Q9Ifjh" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.0/css/all.min.css">
+
+  <title>Dashboard Warga Terpadu</title>
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.datatables.net/1.13.3/css/dataTables.bootstrap5.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/5.2.0/css/bootstrap.min.css">
+
+    <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+  <?!= include('dashboardAdminStyle'); ?>
+
+  <?!= include('CSSTime'); ?>
+  <?!= include('JSTime'); ?>
+  <style>
+    .custom-card {
+      margin-left: 0;
+      /* Set margin kiri menjadi 0 */
+    }
+
+    .card-img-top {
+      width: 100px;
+      height: 100px;
+      object-fit: cover;
+    }
+
+    .center-content {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+    }
+
+    #dashboard {
+      display: none;
+    }
+  </style>
+
+</head>
+
+<body id="dashboardAdmin">
+  <div id="DivdashboardAdmin" class="content">
+  <a style="display:none" id="myid" href="<?= myURL(); ?>" target="_top">Link</a>
+  
+  <?!= include('sidebar'); ?>
+
+
+  <main class="main-content">
+    <div class="w3-container w3-center">
+      <br>
+      <h2>GRAFIK DATA SEKOLAH ISLAM 2</h2>
+    </div>
+    <div class="container mt-5">
+      <!-- 2 kolom -->
+      <div class="row">
+        <div class="col-sm-6">
+          <div class="card text-white bg-info mb-3 card text-center">
+            <div class="card-header">
+              Jumlah Siswa Total
+            </div>
+            <div class="card-body">
+              <h1 id="card7"></h1>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-sm-6">
+          <div class="card text-white bg-info mb-3 card text-center">
+            <div class="card-header">
+              Jumlah Guru dan Staff
+            </div>
+            <div class="card-body">
+              <h1 id="card8"></h1>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- end 2 kolom -->
+
+      <!-- 2 kolom chart horizontal -->
+      <div class="row">
+        <div class="col-md-6">
+          <div class="card border-primary mb-3">
+            <div class="card-body">
+              <div id="chart5"></div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="card border-primary mb-3">
+            <div class="card-body">
+              <div id="chart7"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- end 2 kolom chart horizontal -->
+
+      <!-- 2 kolom chart horizontal -->
+      <div class="row">
+        <div class="col-md-6">
+          <div class="card border-primary mb-3">
+            <div class="card-body">
+              <div id="chart1"></div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="card border-primary mb-3">
+            <div class="card-body">
+
+              <div id="chart2"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- end 2 kolom chart horizontal -->
+
+      <!-- 2 kolom vertical -->
+      <div class="row">
+        <div class="col-sm-6">
+          <h4 class="bg-danger text-white" align="center">Data Status Guru</h4>
+          <div class="card text-center">
+            <div class="card-header">
+              Rincian
+            </div>
+            <div class="card-body">
+              <div id="chart3"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-sm-6">
+          <h4 class="bg-danger text-white" align="center">Data Gender Siswa Perkelas</h4>
+          <div class="card text-center">
+            <div class="card-header">
+              Rincian
+            </div>
+            <div class="card-body">
+              <div id="chart4"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="row mt-4">
+        <div class="col-md-12">
+          <div class="card">
+
+            <div class="jam-digital">
+              <div id="jam"></div>
+              <div id="unit">
+                <span>Jam</span>
+                <span>Menit</span>
+                <span>Detik</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+  </main>
+
+
+
+  <script>
+    function logout(){
+      google.script.run.withSuccessHandler(AfterLogOut).logoutUser();
+    }
+    function AfterLogOut(){
+      document.getElementById("myid").click();
+    }
+    // document.addEventListener('DOMContentLoaded', function() {
+    //   const menuToggle = document.getElementById('menuToggle');
+    //   const sidebar = document.getElementById('sidebar');
+      
+    //   // Toggle sidebar
+    //   menuToggle.addEventListener('click', function() {
+    //     sidebar.classList.toggle('collapsed');
+    //   });
+      
+    //   // Simulate loading data from server
+    //   // In a real app, you would use google.script.run to fetch data
+    //   console.log('Dashboard loaded');
+    // });
+    
+    // Function to handle navigation (for Google Apps Script)
+
+
+
+    google.charts.load('current', { 'packages': ['corechart','annotationchart'] });
+    google.charts.setOnLoadCallback(drawCharts);
+    function drawCharts() {
+      // Mengambil data dari server
+      google.script.run.withSuccessHandler(drawChart1).getData1();
+      google.script.run.withSuccessHandler(drawChart2).getData2();
+      google.script.run.withSuccessHandler(drawChart3).getData3();
+      google.script.run.withSuccessHandler(drawChart4).getData4();
+      google.script.run.withSuccessHandler(drawChart5).getData5();
+      google.script.run.withSuccessHandler(drawChart7).getData7();
+    }
+
+    function drawChart5(data) {
+      var chartData = google.visualization.arrayToDataTable(data);
+
+      var options = {    
+          title: 'Grafik Siswa per-Tahun',
+          chartArea: { width: '100%' },
+          width: 400,
+          height: 300,
+          hAxis: {slantedText: true},
+      };
+
+      var chart = new google.visualization.ColumnChart(document.getElementById('chart5'));
+      chart.draw(chartData, options);
+    }
+
+    function drawChart7(data) {
+      var chartData = google.visualization.arrayToDataTable(data);
+
+      var options = {    
+          title: 'Nilai Rata rata per-Tahun',
+          chartArea: { width: '100%' },
+          width: 400,
+          height: 300,
+          hAxis: {slantedText: true},
+      };
+
+      var chart = new google.visualization.ColumnChart(document.getElementById('chart7'));
+      chart.draw(chartData, options);
+    }
+
+    // Grafik Guru Mata Pelajaran
+    function drawChart1(data) {
+      var chartData = google.visualization.arrayToDataTable(data);
+
+      var options = {    
+          title: 'Grafik Guru Mata Pelajaran',
+          chartArea: { width: '100%' },
+          width: 400,
+          height: 300,
+          hAxis: {slantedText: true},
+      };
+
+      var chart = new google.visualization.ColumnChart(document.getElementById('chart1'));
+      chart.draw(chartData, options);
+    }
+
+      // Grafik Kelas Siswa
+    function drawChart2(data) {
+      var chartData = google.visualization.arrayToDataTable(data);
+
+      var options = {
+        title: 'Grafik Kelas Siswa',
+        chartArea: { width: '100%' },
+        is3D:true,
+        width: 400,
+        height: 300,
+      };
+
+      var chart = new google.visualization.PieChart(document.getElementById('chart2'));
+      chart.draw(chartData, options);
+    }
+
+      //Grafik Status Guru
+    function drawChart3(data) {
+      var chartData = google.visualization.arrayToDataTable(data);
+
+      var options = {
+        title: 'Grafik Status Guru',
+        chartArea: { width: '65%' , height: '93%'},
+        hAxis: { title: 'Jumlah Guru' },
+        vAxis: { title: 'Status' },
+        height: 500,          
+      };
+              
+      var chart = new google.visualization.BarChart(document.getElementById('chart3'));
+      chart.draw(chartData, options);
+    }
+
+    //Grafik Gender Siswa Perkelas
+    function drawChart4(data) {
+      var chartData = google.visualization.arrayToDataTable(data);
+
+      var options = {
+        title: 'Grafik Gender Siswa Perkelas',
+        chartArea: { width: '65%' , height: '93%'},
+        hAxis: { title: 'Jumlah Siswa' },
+        vAxis: { title: 'Gender' },
+        height: 500,
+      };
+              
+      var chart = new google.visualization.BarChart(document.getElementById('chart4'));
+      chart.draw(chartData, options);
+    }
+
+    //Jumlah Warga Total
+    function drawCard7(data) {
+      var card7Value = Number(data).toLocaleString('id-ID'); // Format angka sesuai lokal Indonesia
+      // Tambahkan ikon SVG ke nilai card7Value
+      var svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="100" height="40" fill="currentColor" viewBox="0 0 24 24"><path d="M16 11c1.66 0 3-1.34 3-3S17.66 5 16 5s-3 1.34-3 3 1.34 3 3 3Zm-8 0c1.66 0 3-1.34 3-3S9.66 5 8 5 5 6.34 5 8s1.34 3 3 3Zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5C15 14.17 10.33 13 8 13Zm8 0c-.29 0-.62.02-.97.05.88.69 1.47 1.65 1.47 2.45V19h6v-2.5c0-1.62-3.13-3-6.5-3Z"/></svg>`;
+      var card7ValueWithIcon = svgIcon + ' ' + card7Value;
+
+      // Set nilai elemen dengan ID 'card7'
+      document.getElementById('card7').innerHTML = card7ValueWithIcon;
+    }
+    
+    //Jumlah KK
+    function drawCard8(data) {
+      var card8Value = Number(data).toLocaleString('id-ID');// Format angka sesuai lokal Indonesia
+      // Tambahkan ikon SVG ke nilai card8Value
+      var svgIcon = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="40" height="40" fill="currentColor"><path d="M18 2H6a2 2 0 0 0-2 2v16c0 1.103.897 2 2 2h12a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2zM6 20V4h12l.002 16H6z"></path><path d="M8 6h8v2H8zm0 4h8v2H8zm0 4h4v2H8z"></path></svg>';
+      
+      var card8ValueWithIcon = svgIcon + ' ' + card8Value;
+      // Set nilai elemen dengan ID 'card8'
+      document.getElementById('card8').innerHTML = card8ValueWithIcon;
+    }
+
+    function getDataFromServer() {
+      google.script.run.withSuccessHandler(drawCard7).getCard7Data();
+      google.script.run.withSuccessHandler(drawCard8).getCard8Data();
+    }
+    window.onload = function() {
+        getDataFromServer();
+    };
+  </script>
+
+
+</body>
+
+</html>
